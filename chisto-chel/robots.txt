@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://fitfuuxdev.github.io/chisto-chel/sitemap.xml
