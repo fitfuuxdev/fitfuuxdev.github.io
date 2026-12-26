@@ -578,14 +578,15 @@
     var P = [], running = false, visible = true, last = 0, raf = 0;
     function make() {
       P = [];
-      var count = Math.max(10, Math.min(14, Math.round(W / 110)));
+      var count = Math.max(18, Math.min(28, Math.round(W / 80)));
       for (var i = 0; i < count; i++) {
         var dur = spec.durMin + Math.random() * (spec.durMax - spec.durMin);
+        var depth = 0.55 + Math.random() * 0.9;
         P.push({
-          x: Math.random() * W, y: Math.random() * H, r: spec.rMin + Math.random() * (spec.rMax - spec.rMin),
-          vy: spec.dir * (H + 60) / dur, vx: (Math.random() - .5) * 0.012,
-          ph: Math.random() * Math.PI * 2, sw: 6 + Math.random() * 14,
-          rot: Math.random() * Math.PI * 2, vr: (Math.random() - .5) * 0.0007,
+          x: Math.random() * W, y: Math.random() * H, r: (spec.rMin + Math.random() * (spec.rMax - spec.rMin)) * depth,
+          vy: spec.dir * (H + 60) / dur * depth, vx: (Math.random() - .5) * 0.016 * depth,
+          ph: Math.random() * Math.PI * 2, sw: 6 + Math.random() * 18 * depth, tw: 0.7 + Math.random() * 1.6, td: Math.random() * 6.28,
+          rot: Math.random() * Math.PI * 2, vr: (Math.random() - .5) * 0.0009,
           a: spec.opMin + Math.random() * (spec.opMax - spec.opMin),
           sp: spec.sprites[(i % spec.sprites.length === 0 || Math.random() < spec.w0 / spec.sprites.length) ? 0 : spec.sprites.length - 1]
         });
@@ -614,7 +615,7 @@
         if (spec.dir > 0 && p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
         if (p.x < -30) p.x = W + 20; else if (p.x > W + 30) p.x = -20;
         ctx.save();
-        ctx.globalAlpha = p.a;
+        ctx.globalAlpha = p.a * (0.68 + 0.32 * Math.sin(ts * 0.001 * p.tw + p.td));
         ctx.translate(p.x, p.y);
         if (kind === 'petals') { ctx.rotate(p.rot); ctx.drawImage(p.sp, -p.r * 1.2, -p.r * 0.8, p.r * 2.4, p.r * 1.6); }
         else ctx.drawImage(p.sp, -p.r, -p.r, p.r * 2, p.r * 2);
@@ -637,6 +638,74 @@
         if (visible) start(); else stop();
       }, { threshold: 0.01 }).observe(heroEl);
     } else start();
+  })();
+
+  /* ---------- эффекты: спотлайт, 3D-наклон, магнит, ripple ---------- */
+  (function () {
+    var spot = document.createElement('div');
+    spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(spot);
+    if (!FINE) return;
+    var sx = -2000, sy = -2000, cx = -2000, cy = -2000, sRaf = null;
+    function sLoop() {
+      cx += (sx - cx) * 0.14; cy += (sy - cy) * 0.14;
+      spot.style.transform = 'translate3d(' + cx.toFixed(0) + 'px,' + cy.toFixed(0) + 'px,0)';
+      if (Math.abs(sx - cx) > 1 || Math.abs(sy - cy) > 1) sRaf = requestAnimationFrame(sLoop); else sRaf = null;
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      sx = e.clientX; sy = e.clientY; spot.classList.add('on');
+      if (!sRaf) sRaf = requestAnimationFrame(sLoop);
+      var sec = e.target && e.target.closest ? e.target.closest('.hero, .sec') : null;
+      if (sec) {
+        var r = sec.getBoundingClientRect();
+        sec.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+        sec.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+      }
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { spot.classList.remove('on'); });
+
+    var tiltSel = '[data-tilt], .stat, .rev, .gt, .step';
+    var activeT = null;
+    document.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var t = e.target && e.target.closest ? e.target.closest(tiltSel) : null;
+      if (t !== activeT) {
+        if (activeT) { activeT.classList.remove('fx-tilt-on'); activeT.style.transform = ''; }
+        activeT = t;
+      }
+      if (!t) return;
+      var r = t.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - .5;
+      var py = (e.clientY - r.top) / r.height - .5;
+      t.classList.add('fx-tilt-on');
+      t.style.transform = 'perspective(900px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 6.5).toFixed(2) + 'deg) translateY(-2px)';
+    }, { passive: true });
+    document.addEventListener('pointerleave', function () { if (activeT) { activeT.classList.remove('fx-tilt-on'); activeT.style.transform = ''; activeT = null; } });
+
+    $$('.btn, .cbtn, .hdr__cta, .hdr__wish, .qopt, .chip, .tb, .deck__btn').forEach(function (b) {
+      b.addEventListener('pointermove', function (e) {
+        if (e.pointerType !== 'mouse') return;
+        var r = b.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        b.style.transform = 'translate3d(' + (dx * 5).toFixed(1) + 'px,' + (dy * 3.5).toFixed(1) + 'px,0)';
+      });
+      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
+    });
+
+    document.addEventListener('pointerdown', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.btn, .cbtn, .hdr__cta, .hdr__wish, .qopt, .chip, .tb, .deck__btn, .dc__more') : null;
+      if (!b) return;
+      var cs = window.getComputedStyle(b);
+      if (cs.position === 'static') b.style.position = 'relative';
+      if (cs.overflow !== 'hidden') b.style.overflow = 'hidden';
+      var r = b.getBoundingClientRect(); var d = Math.max(r.width, r.height) * 1.8;
+      var s = document.createElement('span'); s.className = 'fx-rip';
+      s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+      b.appendChild(s);
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 700);
+    });
   })();
 
   /* ---------- scroll spy (rail + nav) ---------- */
