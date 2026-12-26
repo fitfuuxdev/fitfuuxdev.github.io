@@ -744,15 +744,9 @@
       for (k = 0; k < edges.length; k += 2) {
         E.push(edges[k], edges[k + 1], n + edges[k], n + edges[k + 1], 2 * n + edges[k], 2 * n + edges[k + 1]);
       }
-      return { v: V, e: E, n: V.length / 3, faces: null };
+      return { v: V, e: E, n: V.length / 3 };
     }
     var FLAKE = buildFlake();
-    var GEM = {
-      v: [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1],
-      e: [0, 2, 0, 3, 0, 4, 0, 5, 1, 2, 1, 3, 1, 4, 1, 5, 2, 4, 2, 5, 3, 4, 3, 5],
-      faces: [0, 2, 4, 0, 4, 3, 0, 3, 5, 0, 5, 2, 1, 2, 4, 1, 4, 3, 1, 3, 5, 1, 5, 2],
-      n: 6
-    };
 
     function rgbOf(hex, fb) {
       var v = String(hex || '').trim().replace('#', '');
@@ -783,14 +777,13 @@
       F = [];
       var count = Math.max(9, Math.min(16, Math.round(W * H / 52000)));
       for (var i = 0; i < count; i++) {
-        var gem = i % 5 === 4;
-        var g = gem ? GEM : FLAKE;
+        var g = FLAKE;
         F.push({
-          gem: gem, g: g,
+          g: g,
           px: new Float32Array(g.n), py: new Float32Array(g.n), pz: new Float32Array(g.n),
           x: Math.random() * W, y: Math.random() * H,
-          r: gem ? 14 + Math.random() * 18 : 30 + Math.random() * 44,
-          vy: (gem ? 7 : 10) + Math.random() * 14,
+          r: 28 + Math.random() * 46,
+          vy: 10 + Math.random() * 14,
           vx: (Math.random() - .5) * 10,
           par: 0.25 + Math.random() * 0.9,
           ph: Math.random() * 6.28, sw: 8 + Math.random() * 16,
@@ -842,18 +835,6 @@
         ctx.globalAlpha = 1;
       }
       var r = col[0], gg = col[1], b = col[2];
-      if (g.faces) {
-        var F = g.faces;
-        for (i = 0; i < F.length; i += 3) {
-          var a = F[i], bb = F[i + 1], c = F[i + 2];
-          var dz = (f.pz[a] + f.pz[bb] + f.pz[c]) / 3;
-          ctx.beginPath();
-          ctx.moveTo(f.px[a], f.py[a]); ctx.lineTo(f.px[bb], f.py[bb]); ctx.lineTo(f.px[c], f.py[c]);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(' + r + ',' + gg + ',' + b + ',' + (op * (0.06 + dz * 0.26)).toFixed(3) + ')';
-          ctx.fill();
-        }
-      }
       var E = g.e, bk = [[], [], []];
       for (i = 0; i < E.length; i += 2) {
         var ia = E[i], ib = E[i + 1];
