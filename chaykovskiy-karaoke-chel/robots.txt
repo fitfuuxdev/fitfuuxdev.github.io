@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fitfuuxdev.github.io/chaykovskiy-karaoke-chel/sitemap.xml
