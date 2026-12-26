@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fitfuuxdev.github.io/vse-dlya-prazdnika-ufa/sitemap.xml
