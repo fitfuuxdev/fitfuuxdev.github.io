@@ -8,6 +8,13 @@
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); };
   function plural(n, a, b, c) { n = Math.abs(n) % 100; var n1 = n % 10; if (n1 === 1 && n !== 11) return a; if (n1 >= 2 && n1 <= 4 && (n < 12 || n > 14)) return b; return c; }
+  var PRICES = [
+    { name: 'Баня', min: 4000, label: 'от 4 000 ₽' },
+    { name: 'Номер', min: 3500, max: 4500, label: '3 500–4 500 ₽' },
+    { name: 'Банкетный зал', min: 10000, label: 'от 10 000 ₽' }
+  ];
+  function fitFor(max) { return PRICES.filter(function (p) { return p.min <= max; }); }
+  function fitText(list) { return list.map(function (p) { return p.name + ' (' + p.label + ')'; }).join(', '); }
 
   /* ---------- toast ---------- */
   var toastEl = $('[data-toast]'), toastT = null;
@@ -34,9 +41,9 @@
     }
     requestAnimationFrame(step);
   })();
-  if (document.readyState === 'complete') setTimeout(hidePl, 350);
-  window.addEventListener('load', function () { setTimeout(hidePl, 420); });
-  setTimeout(hidePl, 2400);
+  if (document.readyState === 'complete') setTimeout(hidePl, 150);
+  window.addEventListener('load', function () { setTimeout(hidePl, 220); });
+  setTimeout(hidePl, 900);
 
   /* ---------- header + menu ---------- */
   var hdr = $('[data-hdr]');
@@ -106,55 +113,6 @@
     }, { threshold: 0.3 });
     io.observe(el);
   });
-
-  /* ---------- split headings ---------- */
-  if (!RM) {
-    var splitEls = [];
-    var wrapWords = function (node, cnt) {
-      $$(':scope > *', node).length;
-      [].slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 3) {
-          if (!/\S/.test(n.nodeValue)) return;
-          var frag = document.createDocumentFragment();
-          n.nodeValue.split(/(\s+)/).forEach(function (p) {
-            if (!p) return;
-            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
-            var w = document.createElement('span'); w.className = 'fxw';
-            var i = document.createElement('span'); i.className = 'fxi'; i.textContent = p;
-            w.style.setProperty('--wi', cnt.n++);
-            w.appendChild(i); frag.appendChild(w);
-          });
-          node.replaceChild(frag, n);
-        } else if (n.nodeType === 1 && !/^(BR|IMG|SVG)$/i.test(n.tagName)) {
-          wrapWords(n, cnt);
-        }
-      });
-    };
-    $$('h1, h2').forEach(function (h) {
-      if (h.hasAttribute('data-nosplit') || !/\S/.test(h.textContent)) return;
-      if (h.querySelector('input, button, select, textarea')) return;
-      var cnt = { n: 0 };
-      wrapWords(h, cnt);
-      if (!cnt.n) return;
-      h.setAttribute('data-split', '');
-      splitEls.push(h);
-    });
-    if (splitEls.length) {
-      var splitShow = function () {
-        var vh = window.innerHeight || 800;
-        splitEls.forEach(function (h) {
-          if (h.classList.contains('in')) return;
-          var r = h.getBoundingClientRect();
-          if (r.top < vh * 0.94 && r.bottom > 0) h.classList.add('in');
-        });
-      };
-      window.addEventListener('scroll', splitShow, { passive: true });
-      window.addEventListener('resize', splitShow);
-      window.addEventListener('load', splitShow);
-      splitShow(); requestAnimationFrame(splitShow); setTimeout(splitShow, 400); setTimeout(splitShow, 1200);
-      setInterval(splitShow, 900);
-    }
-  }
 
   /* ---------- tabs ---------- */
   function clearPriceSearch() {
@@ -326,7 +284,7 @@
     var form = $('.wl__form');
     if (list) {
       if (!wish.length) {
-        list.innerHTML = '<p class="wl__empty">Пока пусто. Откройте карточку в каталоге и нажмите «Добавить в подборку».</p>';
+        list.innerHTML = '<p class="wl__empty">Пока пусто. Нажмите «В подборку» на карточке услуги в каталоге.</p>';
         if (form) form.hidden = true;
       } else {
         list.innerHTML = wish.map(function (w, i) {
@@ -345,7 +303,7 @@
   function syncWishButtons() {
     $$('[data-wish-add]').forEach(function (b) {
       var on = wishFind(b.getAttribute('data-id')) >= 0;
-      b.textContent = on ? '✓ В подборке — убрать' : '＋ Добавить в подборку';
+      b.textContent = on ? '✓ В подборке' : '＋ В подборку';
     });
   }
   var wishSheet = $('#wish');
@@ -542,27 +500,6 @@
     hero.addEventListener('pointerleave', function () { hOn = false; hxT = 0; hyT = 0; if (!hRaf) hRaf = requestAnimationFrame(hLoop); });
   }
 
-  /* ---------- custom cursor ---------- */
-  if (FINE) {
-    var cur = $('[data-cur]'), curd = $('[data-curd]');
-    var mx = -100, my = -100, cx = -100, cy = -100, cRaf = null;
-    var cLoop = function () {
-      cx += (mx - cx) * 0.18; cy += (my - cy) * 0.18;
-      if (cur) cur.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
-      if (curd) curd.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-      if (Math.abs(mx - cx) > 0.4 || Math.abs(my - cy) > 0.4) cRaf = requestAnimationFrame(cLoop); else cRaf = null;
-    };
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      mx = e.clientX; my = e.clientY;
-      if (curd) curd.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-      if (!cRaf) cRaf = requestAnimationFrame(cLoop);
-      if (cur) cur.classList.toggle('is-big', !!(e.target && e.target.closest && e.target.closest('a,button,.ring__card,.gt,.stat,.qopt,.chip,summary,input,select,textarea')));
-    }, { passive: true });
-    document.addEventListener('pointerleave', function () { if (cur) cur.style.opacity = '0'; if (curd) curd.style.opacity = '0'; });
-    document.addEventListener('pointerenter', function () { if (cur) cur.style.opacity = '1'; if (curd) curd.style.opacity = '1'; });
-  }
-
   /* ---------- parallax ---------- */
   var pars = $$('[data-par]');
   if (pars.length && !RM) {
@@ -584,125 +521,122 @@
     parRun();
   }
 
-  /* ---------- tilt + magnetic + ripple ---------- */
-  if (FINE) {
-    var tiltSel = '[data-tilt], .stat, .rev, .gt';
-    var activeT = null;
-    document.addEventListener('pointermove', function (e) {
-      if (e.pointerType !== 'mouse') return;
-      var t = e.target && e.target.closest ? e.target.closest(tiltSel) : null;
-      if (t !== activeT) {
-        if (activeT) { activeT.classList.remove('fx-tilt-on'); activeT.style.transform = ''; }
-        activeT = t;
-      }
-      if (!t) return;
-      var r = t.getBoundingClientRect();
-      var px = (e.clientX - r.left) / r.width - 0.5;
-      var py = (e.clientY - r.top) / r.height - 0.5;
-      t.classList.add('fx-tilt-on');
-      t.style.transform = 'perspective(900px) rotateX(' + (-py * 5).toFixed(2) + 'deg) rotateY(' + (px * 6.5).toFixed(2) + 'deg)';
-    }, { passive: true });
-    document.addEventListener('pointerleave', function () { if (activeT) { activeT.classList.remove('fx-tilt-on'); activeT.style.transform = ''; activeT = null; } });
-
-    $$('.btn, .cbtn, .hdr__cta, .hdr__wish, .wfab, .qopt, .chip, .tb').forEach(function (b) {
-      b.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        var r = b.getBoundingClientRect();
-        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
-        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
-        b.style.transform = 'translate3d(' + (dx * 6).toFixed(1) + 'px,' + (dy * 4).toFixed(1) + 'px,0)';
-      });
-      b.addEventListener('pointerleave', function () { b.style.transform = ''; });
-    });
-  }
-  if (!RM) {
-    document.addEventListener('pointerdown', function (e) {
-      var b = e.target && e.target.closest ? e.target.closest('.btn, .cbtn, .hdr__cta, .qopt, .chip, .tb, .hdr__wish, .wfab') : null;
-      if (!b) return;
-      var cs = window.getComputedStyle(b);
-      if (cs.position === 'static') b.style.position = 'relative';
-      if (cs.overflow !== 'hidden') b.style.overflow = 'hidden';
-      var r = b.getBoundingClientRect(); var d = Math.max(r.width, r.height) * 1.6;
-      var s = document.createElement('span'); s.className = 'fx-rip';
-      s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
-      b.appendChild(s);
-      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 680);
-    });
-  }
-
-  /* ---------- лепестки сакуры: летят по всей странице ---------- */
+  /* ---------- hero: сезонное боке ---------- */
   (function () {
-    var RM2 = RM;
-    var cv = document.getElementById('petals');
-    if (!cv) {
-      cv = document.createElement('canvas');
-      cv.className = 'petals'; cv.id = 'petals'; cv.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(cv);
+    var SEASON = 'auto';
+    function pick() {
+      if (SEASON !== 'auto') return SEASON;
+      var m = new Date().getMonth() + 1;
+      if (m === 12 || m <= 2) return 'snow';
+      if (m <= 5) return 'petals';
+      if (m <= 8) return 'bokeh';
+      return 'amber';
     }
+    var kind = pick();
+    if (RM || kind === 'off') return;
+    var cv = document.getElementById('heroFx');
+    var heroEl = $('.hero');
+    if (!cv || !heroEl) return;
     var ctx = cv.getContext('2d');
     if (!ctx) return;
     var W = 0, H = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
     var cs = getComputedStyle(document.documentElement);
-    function hexRgb(h) { h = String(h || '').trim().replace('#', ''); if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; var n = parseInt(h, 16); if (isNaN(n)) return [255, 140, 180]; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-    var cA = hexRgb(cs.getPropertyValue('--acc')), cB = hexRgb(cs.getPropertyValue('--acc2'));
-    var light = function (c, t) { return [Math.round(c[0] + (255 - c[0]) * t), Math.round(c[1] + (255 - c[1]) * t), Math.round(c[2] + (255 - c[2]) * t)]; };
-    var PAL = [cA, cB, light(cA, .45), light(cB, .35)];
-    var P = [], COUNT = 0, wind = 0;
+    function rgb(v, fb) {
+      var h = String(v || '').trim().replace('#', '');
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      if (!/^[0-9a-f]{6}$/i.test(h)) h = fb;
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    var C_AMBER = rgb(cs.getPropertyValue('--acc2-l'), 'ffc59c');
+    var C_MINT = rgb(cs.getPropertyValue('--acc-l'), '6fe6be');
+    var C_WHITE = [255, 255, 255];
+    function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+    function sprite(color, soft, snow) {
+      var s = document.createElement('canvas'); s.width = 64; s.height = 64;
+      var g = s.getContext('2d');
+      var grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grd.addColorStop(0, rgba(color, 1));
+      grd.addColorStop(0.22, rgba(color, 0.85));
+      grd.addColorStop(snow ? 0.5 : soft, rgba(color, snow ? 0.3 : 0.42));
+      grd.addColorStop(1, rgba(color, 0));
+      g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+      if (snow) {
+        g.strokeStyle = rgba(color, 0.85); g.lineWidth = 2; g.lineCap = 'round';
+        g.translate(32, 32);
+        for (var k = 0; k < 3; k++) { g.rotate(Math.PI / 3); g.beginPath(); g.moveTo(0, -15); g.lineTo(0, 15); g.stroke(); }
+      }
+      return s;
+    }
+    var specs = {
+      bokeh: { sprites: [sprite(C_AMBER, .62, false), sprite(C_MINT, .62, false)], w0: .7, rMin: 4, rMax: 14, dir: -1, durMin: 9000, durMax: 16000, opMin: .20, opMax: .40 },
+      amber: { sprites: [sprite(C_AMBER, .62, false)], w0: 1, rMin: 4, rMax: 10, dir: -1, durMin: 9000, durMax: 16000, opMin: .20, opMax: .36 },
+      snow: { sprites: [sprite(C_WHITE, .5, true)], w0: 1, rMin: 3, rMax: 6, dir: 1, durMin: 11000, durMax: 18000, opMin: .16, opMax: .34 },
+      petals: { sprites: [sprite(C_AMBER, .6, false)], w0: 1, rMin: 4, rMax: 8, dir: 1, durMin: 10000, durMax: 16000, opMin: .22, opMax: .36 }
+    };
+    var spec = specs[kind] || specs.bokeh;
+    var P = [], running = false, visible = true, last = 0, raf = 0;
     function make() {
       P = [];
-      COUNT = RM2 ? 0 : Math.max(14, Math.min(46, Math.round(W / 34)));
-      for (var i = 0; i < COUNT; i++) P.push({
-        x: Math.random() * W, y: Math.random() * H,
-        r: 6 + Math.random() * 9, vy: 0.28 + Math.random() * 0.62, vx: -0.4 + Math.random() * 0.8,
-        rot: Math.random() * Math.PI * 2, vr: (-0.02 + Math.random() * 0.04),
-        ph: Math.random() * Math.PI * 2, sw: 0.5 + Math.random() * 1.1,
-        c: PAL[Math.floor(Math.random() * PAL.length)], a: 0.34 + Math.random() * 0.42
-      });
+      var count = Math.max(10, Math.min(14, Math.round(W / 110)));
+      for (var i = 0; i < count; i++) {
+        var dur = spec.durMin + Math.random() * (spec.durMax - spec.durMin);
+        P.push({
+          x: Math.random() * W, y: Math.random() * H, r: spec.rMin + Math.random() * (spec.rMax - spec.rMin),
+          vy: spec.dir * (H + 60) / dur, vx: (Math.random() - .5) * 0.012,
+          ph: Math.random() * Math.PI * 2, sw: 6 + Math.random() * 14,
+          rot: Math.random() * Math.PI * 2, vr: (Math.random() - .5) * 0.0007,
+          a: spec.opMin + Math.random() * (spec.opMax - spec.opMin),
+          sp: spec.sprites[(i % spec.sprites.length === 0 || Math.random() < spec.w0 / spec.sprites.length) ? 0 : spec.sprites.length - 1]
+        });
+      }
     }
-    function resize() {
-      W = window.innerWidth || 1; H = window.innerHeight || 1;
+    function size() {
+      var r = heroEl.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
       cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       make();
     }
-    var last = 0;
     function draw(ts) {
-      requestAnimationFrame(draw);
-      if (document.hidden) return;
-      var dt = Math.min(40, ts - (last || ts)); last = ts;
-      if (dt <= 0) return;
+      raf = 0;
+      if (!running) return;
+      var dt = Math.min(48, ts - (last || ts)); last = ts;
+      if (dt <= 0) { raf = requestAnimationFrame(draw); return; }
       ctx.clearRect(0, 0, W, H);
-      wind = Math.sin(ts / 5200) * 0.9 + Math.sin(ts / 1300) * 0.25;
       for (var i = 0; i < P.length; i++) {
         var p = P[i];
-        p.ph += 0.014;
-        p.x += (p.vx + wind + Math.sin(p.ph) * p.sw * 0.5) * dt * 0.06;
-        p.y += p.vy * dt * 0.05;
-        p.rot += (p.vr + wind * 0.012) * dt * 0.06;
-        if (p.y > H + 26) { p.y = -26; p.x = Math.random() * W; }
-        if (p.x < -30) p.x = W + 24; else if (p.x > W + 30) p.x = -24;
-        var sq = Math.abs(Math.cos(p.ph)) * 0.78 + 0.22;
+        p.ph += dt * 0.0006;
+        p.x += p.vx * dt + Math.sin(p.ph) * p.sw * dt * 0.00008;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (spec.dir < 0 && p.y < -30) { p.y = H + 30; p.x = Math.random() * W; }
+        if (spec.dir > 0 && p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
+        if (p.x < -30) p.x = W + 20; else if (p.x > W + 30) p.x = -20;
         ctx.save();
+        ctx.globalAlpha = p.a;
         ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.scale(1.05, sq);
-        /* снежинка: шесть лучей с веточками */
-        ctx.strokeStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + Math.min(1, p.a + 0.2).toFixed(3) + ')';
-        ctx.lineWidth = Math.max(1, p.r * 0.17);
-        ctx.lineCap = 'round';
-        for (var k = 0; k < 6; k++) {
-          ctx.rotate(Math.PI / 3);
-          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -p.r); ctx.stroke();
-          var br = p.r * 0.46;
-          ctx.beginPath(); ctx.moveTo(0, -p.r * 0.55); ctx.lineTo(-br * 0.55, -p.r * 0.8); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(0, -p.r * 0.55); ctx.lineTo(br * 0.55, -p.r * 0.8); ctx.stroke();
-        }
+        if (kind === 'petals') { ctx.rotate(p.rot); ctx.drawImage(p.sp, -p.r * 1.2, -p.r * 0.8, p.r * 2.4, p.r * 1.6); }
+        else ctx.drawImage(p.sp, -p.r, -p.r, p.r * 2, p.r * 2);
         ctx.restore();
       }
+      raf = requestAnimationFrame(draw);
     }
-    resize();
-    window.addEventListener('resize', resize);
-    requestAnimationFrame(draw);
+    function start() {
+      if (running || RM || !visible || document.hidden) return;
+      running = true; last = 0; raf = requestAnimationFrame(draw);
+    }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    size();
+    var rt = null;
+    window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(size, 150); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) start(); else stop();
+      }, { threshold: 0.01 }).observe(heroEl);
+    } else start();
   })();
 
   /* ---------- scroll spy (rail + nav) ---------- */
@@ -735,10 +669,25 @@
     var wa = root.getAttribute('data-wa') || '';
     var chat = root.getAttribute('data-chat') || '#';
     var qlabel = root.getAttribute('data-qlabel') || 'Открыть чат';
-    var occ = '', bud = '';
+    var fitEl = root.querySelector('[data-qfit]');
+    var occ = '', bud = '', budMax = 0;
+    function budMaxOf(v) {
+      if (/^до/.test(v)) return parseInt(v.replace(/\D/g, ''), 10) || 0;
+      if (/^от/.test(v)) return 1e9;
+      var parts = v.replace(/[^\d–-]/g, '').split(/[–-]/);
+      return parseInt(parts[1] || parts[0], 10) || 0;
+    }
     function build() {
-      var m = 'Здравствуйте! Хочу подобрать праздник: повод — ' + occ + ', бюджет — ' + bud + '. Подскажите, пожалуйста, варианты.';
+      var fit = budMax ? fitFor(budMax) : [];
+      var fitTxt = fitText(fit);
+      var m = 'Здравствуйте! Хочу подобрать праздник: повод — ' + occ + ', бюджет — ' + bud + '.'
+        + (fitTxt ? ' Из прайса подходит: ' + fitTxt + '.' : '')
+        + ' Подскажите, пожалуйста, свободные даты и варианты.';
       if (msgEl) msgEl.textContent = m;
+      if (fitEl) {
+        fitEl.hidden = !fitTxt;
+        fitEl.innerHTML = fitTxt ? 'В прайс укладывается: <b>' + fitTxt + '</b>' : '';
+      }
       if (link) link.href = wa ? 'https://wa.me/' + wa + '?text=' + encodeURIComponent(m) : chat;
     }
     $$('.qopt', root).forEach(function (b) {
@@ -750,7 +699,7 @@
           b.classList.add('is-on');
           step1.hidden = true; step2.hidden = false;
         } else {
-          bud = v;
+          bud = v; budMax = budMaxOf(v);
           $$('.qopt', step2).forEach(function (x) { x.classList.remove('is-on'); });
           b.classList.add('is-on');
           build();
@@ -759,7 +708,7 @@
       });
     });
     if (back) back.addEventListener('click', function () {
-      occ = ''; bud = '';
+      occ = ''; bud = ''; budMax = 0;
       $$('.qopt', root).forEach(function (x) { x.classList.remove('is-on'); });
       step2.hidden = true; res.hidden = true; step1.hidden = false;
     });
@@ -781,19 +730,17 @@
     var wa = root.getAttribute('data-wa') || '';
     var chat = root.getAttribute('data-chat') || '#';
     var qlabel = root.getAttribute('data-qlabel') || 'Открыть чат';
-    var prices = [];
-    try { prices = JSON.parse(root.getAttribute('data-prices') || '[]'); } catch (e) {}
     function upd() {
       var v = +rng.value;
       var mn = +rng.min, mx = +rng.max;
       rng.style.setProperty('--p', (((v - mn) / (mx - mn)) * 100).toFixed(1) + '%');
       if (out) out.textContent = fmt(v) + ' ₽';
-      var cnt = 0;
-      for (var i = 0; i < prices.length; i++) if (prices[i] <= v) cnt++;
-      var msg = 'Здравствуйте! Бюджет до ' + fmt(v) + ' ₽ — подскажите, пожалуйста, какие варианты подойдут.';
+      var fit = fitFor(v), fitTxt = fitText(fit);
+      var msg = 'Здравствуйте! Бюджет до ' + fmt(v) + ' ₽ — подскажите, пожалуйста, какие варианты подойдут.'
+        + (fitTxt ? ' Из прайса сюда укладывается: ' + fitTxt + '.' : '');
       if (res) {
-        res.innerHTML = cnt
-          ? 'В прайсе <b>' + cnt + '</b> ' + plural(cnt, 'позиция', 'позиции', 'позиций') + ' до ' + fmt(v) + ' ₽ — подберём праздник под эту сумму.'
+        res.innerHTML = fit.length
+          ? 'До ' + fmt(v) + ' ₽ в прайсе укладывается: <b>' + escapeHtml(fitTxt) + '</b>.'
           : 'Под эту сумму подберём программу индивидуально — напишите нам, и мы предложим варианты.';
       }
       if (msgEl) msgEl.textContent = msg;
@@ -812,9 +759,12 @@
     var sel = root.querySelector('[data-bld-item]');
     var cardInp = root.querySelector('[data-bld-card]');
     var whenBox = root.querySelector('[data-bld-when]');
+    var dateInp = root.querySelector('[data-bld-date]');
+    var guestsBox = root.querySelector('[data-bld-guests]');
     var oItem = root.querySelector('[data-bo-item]');
     var oCard = root.querySelector('[data-bo-card]');
     var oWhen = root.querySelector('[data-bo-when]');
+    var oGuests = root.querySelector('[data-bo-guests]');
     var oPrice = root.querySelector('[data-bo-price]');
     var msgEl = root.querySelector('[data-bld-msg]');
     var link = root.querySelector('[data-bld-link]');
@@ -822,20 +772,36 @@
     var wa = root.getAttribute('data-wa') || '';
     var chat = root.getAttribute('data-chat') || '#';
     var qlabel = root.getAttribute('data-qlabel') || 'Открыть чат';
-    var when = 'на этой неделе';
+    var MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+    var when = 'на этой неделе', guests = '';
+    function iso(d) { var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; }
+    function human(v) {
+      var parts = String(v).split('-'); if (parts.length !== 3) return v;
+      return parseInt(parts[2], 10) + ' ' + MONTHS[parseInt(parts[1], 10) - 1] + ' ' + parts[0];
+    }
+    if (dateInp) {
+      dateInp.min = iso(new Date());
+      dateInp.addEventListener('change', function () {
+        if (dateInp.value && whenBox) $$('.chip', whenBox).forEach(function (x) { x.classList.remove('on'); });
+        upd();
+      });
+    }
     function upd() {
       var opt = sel && sel.options[sel.selectedIndex];
       var name = opt && opt.value ? opt.value : '';
-      var ptxt = opt && opt.value ? (opt.getAttribute('data-ptxt') || '') : '';
-      var pnum = opt && opt.value ? parseInt(opt.getAttribute('data-price') || '0', 10) : 0;
       var card = cardInp ? cardInp.value.trim() : '';
+      var pr = null;
+      for (var i = 0; i < PRICES.length; i++) if (PRICES[i].name === name) pr = PRICES[i];
+      var whenTxt = dateInp && dateInp.value ? human(dateInp.value) : when;
       if (oItem) oItem.textContent = name || 'Подскажите, что подойдёт';
       if (oCard) oCard.textContent = card || '—';
-      if (oWhen) oWhen.textContent = when;
-      if (oPrice) oPrice.textContent = pnum ? fmt(pnum) + ' ₽' : 'по запросу';
-      var lines = ['Здравствуйте! Хочу заказать праздник' + (name ? ': «' + name + '»' + (ptxt ? ' (' + ptxt + ')' : '') : ' — подскажите, что подойдёт') + '.'];
+      if (oWhen) oWhen.textContent = whenTxt;
+      if (oGuests) oGuests.textContent = guests || '—';
+      if (oPrice) oPrice.textContent = pr ? pr.label : 'по запросу';
+      var lines = ['Здравствуйте! Хочу заказать праздник' + (name ? ': «' + name + '»' + (pr ? ' (' + pr.label + ')' : '') : ' — подскажите, что подойдёт') + '.'];
       if (card) lines.push('Пожелания: «' + card + '».');
-      lines.push('Когда планирую: ' + when + '.');
+      lines.push('Когда планирую: ' + whenTxt + '.');
+      if (guests) lines.push('Гостей: ' + guests + '.');
       lines.push('Подскажите, пожалуйста, по наличию и стоимости.');
       var m = lines.join('\n');
       msgEl.textContent = m;
@@ -848,6 +814,16 @@
       if (!c) return;
       $$('.chip', whenBox).forEach(function (x) { x.classList.toggle('on', x === c); });
       when = c.getAttribute('data-v') || 'на этой неделе';
+      if (dateInp) dateInp.value = '';
+      upd();
+    });
+    if (guestsBox) guestsBox.addEventListener('click', function (e) {
+      var c = e.target && e.target.closest ? e.target.closest('.chip') : null;
+      if (!c) return;
+      var on = !c.classList.contains('on');
+      $$('.chip', guestsBox).forEach(function (x) { x.classList.remove('on'); });
+      if (on) c.classList.add('on');
+      guests = on ? (c.getAttribute('data-v') || '') : '';
       upd();
     });
     if (link) { var sp = link.querySelector('span'); if (sp) sp.textContent = qlabel; }
