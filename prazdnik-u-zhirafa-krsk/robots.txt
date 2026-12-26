@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fitfuuxdev.github.io/prazdnik-u-zhirafa-krsk/sitemap.xml
