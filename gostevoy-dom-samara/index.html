@@ -18,7 +18,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Crect%20width%3D'64'%20height%3D'64'%20fill%3D'%230C1F19'%2F%3E%3Crect%20x%3D'16'%20y%3D'16'%20width%3D'32'%20height%3D'32'%20transform%3D'rotate(45%2032%2032)'%20fill%3D'none'%20stroke%3D'%2338D39F'%20stroke-width%3D'2'%2F%3E%3Ctext%20x%3D'32'%20y%3D'42'%20font-family%3D'Georgia%2Cserif'%20font-size%3D'26'%20font-weight%3D'700'%20text-anchor%3D'middle'%20fill%3D'%2338D39F'%3E%D0%93%3C%2Ftext%3E%3C%2Fsvg%3E">
 <script>document.documentElement.classList.add('js');</script>
 <link rel="stylesheet" href="css/fonts.css?v=1">
-<link rel="stylesheet" href="css/app.css?v=24">
+<link rel="stylesheet" href="css/app.css?v=25">
 <style>
 :root{--acc:#2FCF98;--acc-l:#6FE6BE;--acc-d:#1E7A5B;--acc-rgb:47,207,152;--acc2:#F39A5E;--acc2-l:#FFC59C;--acc2-d:#9A5B33;--acc2-rgb:243,154,94;--onacc:#062018;--onacc2:#241006;--bg0:#0A1B16;--bg0-rgb:10,27,22;--bg1:#0F261F;--ink0:#EDF6F1;--mut0:#9DB0A7;--card0:#162D26;--card20:#1C362E;--line0:rgba(226,244,236,.10);--line20:rgba(255,255,255,.08);--paper:#F2F7F3;--paper2:#E6EFE8;--inkP:#0D1F19;--mutP:#55665E;--cardP:#FFFFFF;--card2P:#E6EFE8;--lineP:rgba(13,31,25,.12);--line2P:rgba(13,31,25,.08);--disp:'Unbounded',Georgia,serif;--body:'Manrope',system-ui,sans-serif}
 </style>
@@ -29,6 +29,7 @@
 
 <div id="pl" class="pl" aria-hidden="true"><span class="pl__mark">Г</span><span class="pl__name">Гостевой дом</span><span class="pl__bar"><i></i></span></div>
 <div id="prog" aria-hidden="true"></div>
+<canvas class="flakes" id="flakes" aria-hidden="true"></canvas>
 
 
 
@@ -276,9 +277,10 @@
   <div class="wrap">
     <div class="sec__head" data-rv>
       <div class="sec__tl"><span class="snum"><b>07</b> Фото</span><h2>Фото <em>из карточки</em></h2></div>
-      <p class="sec__lead">55 фото в карточке 2ГИС — здесь лучшие из них. Нажмите на фото, чтобы открыть крупно.</p>
+      <p class="sec__lead">55 фото в карточке 2ГИС — здесь лучшие из них. Листайте свайпом, мышкой или стрелками, нажмите на фото, чтобы открыть крупно.</p>
     </div>
-    <div class="gal">
+    <div class="galwrap" data-gal>
+      <div class="gal" data-gal-track>
 <a href="img/gostevoy-dom-samara/g01-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g01-lg.webp" data-alt="Зона отдыха с цветами и мягким креслом в гостевом доме" data-rv style="--d:0ms" aria-label="Зона отдыха с цветами и мягким креслом в гостевом доме"><img src="img/gostevoy-dom-samara/g01-sm.webp" alt="Зона отдыха с цветами и мягким креслом в гостевом доме" loading="lazy" width="600" height="450"><span>01 / 10</span></a>
 <a href="img/gostevoy-dom-samara/g02-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g02-lg.webp" data-alt="Баня: душевая и комната отдыха с деревянной отделкой" data-rv style="--d:40ms" aria-label="Баня: душевая и комната отдыха с деревянной отделкой"><img src="img/gostevoy-dom-samara/g02-sm.webp" alt="Баня: душевая и комната отдыха с деревянной отделкой" loading="lazy" width="600" height="450"><span>02 / 10</span></a>
 <a href="img/gostevoy-dom-samara/g03-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g03-lg.webp" data-alt="Комната отдыха с мягким синим диваном у окна" data-rv style="--d:80ms" aria-label="Комната отдыха с мягким синим диваном у окна"><img src="img/gostevoy-dom-samara/g03-sm.webp" alt="Комната отдыха с мягким синим диваном у окна" loading="lazy" width="600" height="450"><span>03 / 10</span></a>
@@ -289,6 +291,12 @@
 <a href="img/gostevoy-dom-samara/g08-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g08-lg.webp" data-alt="Номер с диваном и телевизором на стене" data-rv style="--d:280ms" aria-label="Номер с диваном и телевизором на стене"><img src="img/gostevoy-dom-samara/g08-sm.webp" alt="Номер с диваном и телевизором на стене" loading="lazy" width="600" height="450"><span>08 / 10</span></a>
 <a href="img/gostevoy-dom-samara/g09-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g09-lg.webp" data-alt="Номер с двуспальной кроватью и мягким изголовьем" data-rv style="--d:320ms" aria-label="Номер с двуспальной кроватью и мягким изголовьем"><img src="img/gostevoy-dom-samara/g09-sm.webp" alt="Номер с двуспальной кроватью и мягким изголовьем" loading="lazy" width="600" height="450"><span>09 / 10</span></a>
 <a href="img/gostevoy-dom-samara/g10-lg.webp" class="gt" data-folio="gostevoy-dom-samara" data-src="img/gostevoy-dom-samara/g10-lg.webp" data-alt="Фасад гостевого дома: кирпичное здание с входной группой, Гористая улица, 20" data-rv style="--d:360ms" aria-label="Фасад гостевого дома: кирпичное здание с входной группой, Гористая улица, 20"><img src="img/gostevoy-dom-samara/g10-sm.webp" alt="Фасад гостевого дома: кирпичное здание с входной группой, Гористая улица, 20" loading="lazy" width="600" height="450"><span>10 / 10</span></a>
+      </div>
+      <div class="gal__bar">
+        <button class="gal__btn" type="button" data-gal-prev aria-label="Предыдущие фото">←</button>
+        <span class="gal__num"><b data-gal-cur>01</b> / <span data-gal-tot>10</span></span>
+        <button class="gal__btn" type="button" data-gal-next aria-label="Следующие фото">→</button>
+      </div>
     </div>
   </div>
 </section>
@@ -426,6 +434,6 @@
 </div>
 <div class="toast" data-toast role="status" aria-live="polite"></div>
 
-<script src="js/app.js?v=24" defer></script>
+<script src="js/app.js?v=25" defer></script>
 </body>
 </html>

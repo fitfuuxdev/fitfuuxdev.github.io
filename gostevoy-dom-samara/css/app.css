@@ -1163,3 +1163,138 @@ body[data-anim="zoom"] [data-rv]{transform:translateY(26px) scale(.985)}
   .ticker{transform:none}
   .sec:not(.sf-paper)::after,.hero::after,.spot{display:none}
 }
+
+/* ==========================================================================
+   v7 · Объёмные 3D-снежинки, живой фон, свайпы и появление
+   ========================================================================== */
+.flakes{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;pointer-events:none;display:block}
+@media (prefers-reduced-motion:reduce){.flakes{display:none}}
+
+/* --- фон: больше цветов, не «просто зелёный» --- */
+body{background:linear-gradient(180deg,#081720 0%,#0A1B16 50%,#0A1A1E 100%)}
+.hero{
+  background:
+    radial-gradient(70% 62% at 86% -12%, rgba(47,207,152,.22), transparent 62%),
+    radial-gradient(52% 50% at -6% 102%, rgba(243,154,94,.20), transparent 64%),
+    radial-gradient(46% 46% at 6% 10%, rgba(22,92,110,.62), transparent 70%),
+    radial-gradient(46% 46% at 94% 84%, rgba(44,64,136,.52), transparent 70%),
+    linear-gradient(180deg,#0A2024 0%,#0B1F1D 55%,#0A1B16 100%);
+}
+.sec:not(.sf-paper){
+  background:
+    radial-gradient(58% 44% at 96% -8%, rgba(47,207,152,.20), transparent 62%),
+    radial-gradient(52% 44% at -8% 108%, rgba(243,154,94,.18), transparent 62%),
+    radial-gradient(46% 46% at 8% 4%, rgba(20,86,104,.58), transparent 70%),
+    radial-gradient(44% 44% at 94% 92%, rgba(40,60,128,.48), transparent 70%),
+    radial-gradient(40% 38% at 50% 50%, rgba(60,190,160,.07), transparent 70%),
+    linear-gradient(180deg,#091A18 0%,#0B1E23 48%,#0A181C 100%);
+  background-color:#0A1B16;
+}
+.sec:not(.sf-paper)::before{
+  content:"";position:absolute;inset:-14%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(34% 30% at 78% 22%, rgba(47,207,152,.20), transparent 70%),
+    radial-gradient(30% 28% at 20% 78%, rgba(243,154,94,.16), transparent 70%),
+    radial-gradient(28% 26% at 40% 30%, rgba(36,120,150,.28), transparent 70%),
+    linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px) 0 0/56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px) 0 0/56px 56px;
+  -webkit-mask-image:none;mask-image:none;
+  animation:bgFloat 26s ease-in-out infinite alternate;will-change:transform;
+}
+@keyframes bgFloat{
+  0%{transform:translate3d(-2%,-1%,0) scale(1.03)}
+  100%{transform:translate3d(2%,1.5%,0) scale(1.09)}
+}
+section.sf-paper{
+  background:
+    radial-gradient(46% 40% at 100% 0%, rgba(47,207,152,.20), transparent 62%),
+    radial-gradient(44% 40% at 0% 100%, rgba(243,154,94,.20), transparent 62%),
+    radial-gradient(40% 38% at 4% 4%, rgba(120,196,228,.26), transparent 70%),
+    radial-gradient(38% 36% at 96% 96%, rgba(186,168,255,.18), transparent 70%),
+    radial-gradient(rgba(13,31,25,.06) 1px, transparent 1.3px) 0 0/24px 24px,
+    linear-gradient(180deg,#F5F9F5 0%,#EDF5F0 100%);
+  border-top:1px dashed var(--lineP);
+}
+.ft{
+  background:
+    radial-gradient(60% 70% at 80% 0%, rgba(47,207,152,.18), transparent 62%),
+    radial-gradient(50% 60% at 10% 100%, rgba(243,154,94,.16), transparent 62%),
+    radial-gradient(50% 50% at 18% 12%, rgba(20,84,104,.55), transparent 70%),
+    linear-gradient(180deg,#0A1D1B,#081720);
+}
+
+/* --- галерея: ровные плитки и свайп --- */
+.galwrap{position:relative}
+.gal{
+  display:flex;flex-wrap:nowrap;gap:14px;columns:auto;column-gap:0;
+  overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  padding:6px 2px 14px;margin:0 -2px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;
+}
+.gal::-webkit-scrollbar{display:none}
+.gal.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.gal.is-drag .gt{pointer-events:none}
+.gal .gt{
+  flex:0 0 calc((100% - 42px) / 4);width:auto;margin:0;scroll-snap-align:start;
+  aspect-ratio:4 / 3;border-radius:14px;
+}
+.gal .gt img{width:100%;height:100%;aspect-ratio:4 / 3;object-fit:cover}
+.gal .gt span{top:auto;bottom:10px;left:10px}
+.gal__bar{display:flex;align-items:center;gap:14px;margin-top:4px}
+.gal__btn{
+  width:48px;height:48px;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;
+  border:2px solid var(--stroke-c);border-radius:12px;box-shadow:3px 3px 0 var(--hard-c);background:var(--card);color:var(--fg);
+  transition:transform .2s var(--ease),background .25s,color .25s,box-shadow .25s;
+}
+.gal__btn:hover{background:var(--acc);color:var(--onacc);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--hard-c)}
+.gal__num{font:700 12px/1 var(--body);letter-spacing:.12em;color:var(--fg2);min-width:56px;text-align:center}
+.gal__num b{color:var(--accent-txt);font-weight:800}
+
+@media (max-width:1099px){
+  .gal .gt{flex-basis:calc((100% - 28px) / 3)}
+}
+@media (max-width:719px){
+  .gal{gap:10px}
+  .gal .gt{flex-basis:76%}
+}
+
+/* --- шаги: свайп на телефоне --- */
+@media (max-width:719px){
+  .steps{
+    display:flex;flex-wrap:nowrap;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:4px 2px 14px;margin:0 -2px;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;
+  }
+  .steps::-webkit-scrollbar{display:none}
+  .steps.is-drag{cursor:grabbing;scroll-snap-type:none}
+  .step{flex:0 0 78%;scroll-snap-align:start}
+}
+
+/* --- появление всего --- */
+[data-rv]{transition:opacity .7s var(--ease),transform .85s var(--ease);transition-delay:var(--d,0ms)}
+body[data-anim="up"] [data-rv],body[data-anim="zoom"] [data-rv]{transform:translateY(32px) scale(.97)}
+[data-split] .fxw{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.12em;margin-bottom:-.12em}
+[data-split] .fxi{display:inline-block;transform:translateY(112%) rotate(2deg);transition:transform .8s cubic-bezier(.16,.84,.24,1);transition-delay:calc(var(--wi,0) * 32ms);will-change:transform}
+[data-split].in .fxi{transform:none}
+h2[data-split] em{background:none!important;padding:0}
+.sec h2 em .fxi{background:linear-gradient(180deg,transparent 60%,rgba(var(--acc2-rgb),.32) 60% 92%,transparent 92%);padding:0 .05em;border-radius:3px}
+.hero h1 em .fxi{color:var(--acc-l)}
+.hero__copy > *{animation:heroUp .9s cubic-bezier(.16,.84,.24,1) both}
+.hero__copy > *:nth-child(1){animation-delay:.04s}
+.hero__copy > *:nth-child(2){animation-delay:.1s}
+.hero__copy > *:nth-child(3){animation-delay:.18s}
+.hero__copy > *:nth-child(4){animation-delay:.26s}
+.hero__copy > *:nth-child(5){animation-delay:.32s}
+.hero__copy > *:nth-child(6){animation-delay:.38s}
+.hero__media{animation:heroUp 1s cubic-bezier(.16,.84,.24,1) .22s both}
+@keyframes heroUp{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+
+@media (max-width:719px){
+  .sec:not(.sf-paper)::before{inset:-18%}
+  .hero__aurora{filter:blur(48px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .sec:not(.sf-paper)::before{animation:none!important}
+  .hero__copy > *, .hero__media{animation:none!important}
+  .gal{scroll-behavior:auto}
+  .gal__btn,.steps{transition:none}
+}
