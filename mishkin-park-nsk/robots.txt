@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://fitfuuxdev.github.io/mishkin-park-nsk/sitemap.xml

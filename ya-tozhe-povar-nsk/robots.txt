@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://fitfuuxdev.github.io/ya-tozhe-povar-nsk/sitemap.xml
