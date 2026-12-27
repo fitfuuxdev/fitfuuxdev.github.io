@@ -1,10 +1,22 @@
-/* Часть 28 · Китайский стиль v3: параллакс, 3D-наклон, счётчики, свайп-галерея, модалка, дождь из лепестков */
+/* Часть 28 · v4: загрузчик, появление текста по словам, скролл-анимации, 3D, свайпы */
 (function () {
   'use strict';
-  var d = document, w = window;
+  var d = document, w = window, b = d.body;
   var reduce = w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* прогресс + шапка + наверх */
+  /* ---------- загрузчик ---------- */
+  function hideLoader() {
+    b.classList.remove('loading');
+    var l = d.getElementById('loader');
+    if (l) { l.setAttribute('aria-hidden', 'true'); setTimeout(function () { if (l && l.parentNode) l.parentNode.removeChild(l); }, 700); }
+  }
+  /* показ сайта: сразу как только документ готов (не ждём картинок) + страховки */
+  setTimeout(hideLoader, 500);
+  if (d.readyState === 'complete') setTimeout(hideLoader, 500);
+  else w.addEventListener('load', function () { setTimeout(hideLoader, 300); });
+  setTimeout(hideLoader, 2200);
+
+  /* ---------- прогресс + шапка + наверх ---------- */
   var prg = d.getElementById('prg'), hd = d.getElementById('hd'), topbtn = d.getElementById('topbtn');
   function onScroll() {
     var y = w.scrollY || d.documentElement.scrollTop;
@@ -16,7 +28,7 @@
   w.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* бургер */
+  /* ---------- бургер ---------- */
   var brg = d.getElementById('brg'), drawer = d.getElementById('drawer');
   if (brg && drawer) {
     brg.addEventListener('click', function () {
@@ -25,32 +37,77 @@
       drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
     });
     drawer.addEventListener('click', function (e) {
-      if (e.target.closest('a')) {
-        drawer.classList.remove('is-open');
-        brg.setAttribute('aria-expanded', 'false');
-      }
+      if (e.target.closest('a')) { drawer.classList.remove('is-open'); brg.setAttribute('aria-expanded', 'false'); }
     });
   }
 
-  /* появление блоков */
-  var rv = d.querySelectorAll('[data-rv]');
+  /* ---------- появление текста по словам ---------- */
+  function splitEl(el) {
+    var walker = d.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    var idx = 0;
+    nodes.forEach(function (tn) {
+      var t = tn.textContent;
+      if (!t || !/\S/.test(t)) return;
+      var parts = t.split(/(\s+)/);
+      var frag = d.createDocumentFragment();
+      parts.forEach(function (p) {
+        if (!p) return;
+        if (/^\s+$/.test(p)) { frag.appendChild(d.createTextNode(p)); return; }
+        var sp = d.createElement('span'); sp.className = 'w';
+        var inner = d.createElement('i'); inner.textContent = p;
+        inner.style.setProperty('--i', idx++);
+        sp.appendChild(inner); frag.appendChild(sp);
+      });
+      tn.parentNode.replaceChild(frag, tn);
+    });
+    el.classList.add('split');
+  }
+  var splitTargets = d.querySelectorAll('.hero__h, .hero__sub, .sec__h');
+  splitTargets.forEach(function (el) { if (!reduce) splitEl(el); else el.classList.add('split', 'is-in'); });
+
+  /* ---------- появление блоков ---------- */
+  var rvAll = function () { return d.querySelectorAll('[data-rv], .split'); };
+  function revealInView() {
+    var vh = w.innerHeight || d.documentElement.clientHeight || 800;
+    rvAll().forEach(function (x) {
+      if (x.classList.contains('is-in')) return;
+      var r = x.getBoundingClientRect();
+      if (r.top < vh * 0.93 && r.bottom > -40) x.classList.add('is-in');
+    });
+  }
   if ('IntersectionObserver' in w) {
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    rv.forEach(function (x) { io.observe(x); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    rvAll().forEach(function (x) { io.observe(x); });
   } else {
-    rv.forEach(function (x) { x.classList.add('is-in'); });
+    rvAll().forEach(function (x) { x.classList.add('is-in'); });
   }
+  /* страховка: что уже в экране — показываем сразу, остальное — по скроллу */
+  var rvTick = false;
+  w.addEventListener('scroll', function () {
+    if (rvTick) return; rvTick = true;
+    requestAnimationFrame(function () { rvTick = false; revealInView(); });
+  }, { passive: true });
+  w.addEventListener('resize', revealInView);
+  setTimeout(revealInView, 60);
+  setTimeout(revealInView, 500);
+  setTimeout(function () {
+    var eps = rvAll(), n = 0;
+    eps.forEach(function (x) { if (x.classList.contains('is-in')) n++; });
+    if (n === 0) eps.forEach(function (x) { x.classList.add('is-in'); });
+  }, 1500);
 
-  /* счётчики */
+  /* ---------- счётчики ---------- */
   var nums = d.querySelectorAll('[data-num]');
   function animNum(el) {
     var to = parseInt(el.getAttribute('data-num'), 10) || 0;
     if (reduce) { el.textContent = to.toLocaleString('ru-RU'); return; }
-    var t0 = null, dur = 1200;
+    var t0 = null, dur = 1300;
     function step(t) {
       if (!t0) t0 = t;
       var k = Math.min(1, (t - t0) / dur);
@@ -64,35 +121,26 @@
       es.forEach(function (e) { if (e.isIntersecting) { animNum(e.target); io2.unobserve(e.target); } });
     }, { threshold: 0.4 });
     nums.forEach(function (x) { io2.observe(x); });
-  } else {
-    nums.forEach(animNum);
-  }
+  } else nums.forEach(animNum);
 
-  /* параллакс фона + 3D-наклон */
-  var heroBg = d.querySelector('.hero__bg'), glow = d.querySelector('.hero__glow');
+  /* ---------- параллакс + 3D-наклон ---------- */
+  var orbs = d.querySelectorAll('.hero__orbs i');
   var tiltEls = Array.prototype.slice.call(d.querySelectorAll('[data-tilt]'));
   var cx = 0, cy = 0, ticking = false;
-
   function apply() {
     ticking = false;
-    if (heroBg && !reduce) heroBg.style.transform = 'translate3d(' + (cx * -14).toFixed(1) + 'px,' + (cy * -10).toFixed(1) + 'px,0) scale(1.04)';
-    if (glow && !reduce) glow.style.transform = 'translate3d(' + (cx * 22).toFixed(1) + 'px,' + (cy * 16).toFixed(1) + 'px,0)';
+    if (!reduce) orbs.forEach(function (o, i) { var k = (i + 1) * 10; o.style.transform = 'translate3d(' + (cx * k).toFixed(1) + 'px,' + (cy * k).toFixed(1) + 'px,0)'; });
   }
-  function onMove(e) {
+  w.addEventListener('pointermove', function (e) {
     if (reduce) return;
-    var W = w.innerWidth || 1, H = w.innerHeight || 1;
-    cx = (e.clientX / W - 0.5) * 2; cy = (e.clientY / H - 0.5) * 2;
+    cx = (e.clientX / (w.innerWidth || 1) - 0.5) * 2; cy = (e.clientY / (w.innerHeight || 1) - 0.5) * 2;
     if (!ticking) { ticking = true; requestAnimationFrame(apply); }
-  }
-  w.addEventListener('pointermove', onMove, { passive: true });
-
+  }, { passive: true });
   if (!reduce) {
     tiltEls.forEach(function (el) {
-      el.style.willChange = 'transform';
       el.addEventListener('pointermove', function (e) {
         var r = el.getBoundingClientRect();
-        var px = (e.clientX - r.left) / r.width - 0.5;
-        var py = (e.clientY - r.top) / r.height - 0.5;
+        var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
         var k = parseFloat(el.getAttribute('data-tilt')) || 5;
         el.style.transform = 'perspective(700px) rotateX(' + (-py * k).toFixed(2) + 'deg) rotateY(' + (px * k).toFixed(2) + 'deg) translateZ(0)';
       });
@@ -100,13 +148,10 @@
     });
   }
 
-  /* галерея-свайп */
+  /* ---------- галерея-свайп ---------- */
   var track = d.getElementById('galtrack'), prev = d.getElementById('gprev'), next = d.getElementById('gnext');
   if (track) {
-    var stepW = function () {
-      var c = track.querySelector('.gcard');
-      return c ? c.getBoundingClientRect().width + 14 : 300;
-    };
+    var stepW = function () { var c = track.querySelector('.gcard'); return c ? c.getBoundingClientRect().width + 14 : 300; };
     var upd = function () {
       if (!prev || !next) return;
       prev.disabled = track.scrollLeft <= 4;
@@ -116,11 +161,8 @@
     if (next) next.addEventListener('click', function () { track.scrollBy({ left: stepW(), behavior: 'smooth' }); });
     track.addEventListener('scroll', upd, { passive: true });
     upd();
-
     var down = false, sx = 0, sl = 0;
-    track.addEventListener('pointerdown', function (e) {
-      if (e.pointerType === 'mouse') { down = true; sx = e.clientX; sl = track.scrollLeft; track.classList.add('is-drag'); }
-    });
+    track.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { down = true; sx = e.clientX; sl = track.scrollLeft; track.classList.add('is-drag'); } });
     w.addEventListener('pointermove', function (e) { if (down) track.scrollLeft = sl - (e.clientX - sx); });
     w.addEventListener('pointerup', function () { if (down) { down = false; track.classList.remove('is-drag'); } });
     track.addEventListener('keydown', function (e) {
@@ -129,7 +171,7 @@
     });
   }
 
-  /* лайтбокс */
+  /* ---------- лайтбокс ---------- */
   var lb = d.getElementById('lb'), lbImg = d.getElementById('lbImg'), lbCnt = d.getElementById('lbcnt');
   var gcards = Array.prototype.slice.call(d.querySelectorAll('.gcard'));
   var lbIndex = 0;
@@ -150,7 +192,7 @@
   if (lbx) lbx.addEventListener('click', lbClose);
   if (lb) lb.addEventListener('click', function (e) { if (e.target === lb) lbClose(); });
 
-  /* модалка услуги */
+  /* ---------- модалка услуги ---------- */
   var modal = d.getElementById('modal');
   var svcData = w.__SVC || [];
   function modalOpen(i) {
@@ -162,16 +204,16 @@
     if (mk) mk.textContent = x.k || 'Услуга';
     if (mc) mc.innerHTML = x.cta || '';
     modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    d.body.style.overflow = 'hidden';
   }
   function modalClose() {
     if (!modal) return;
     modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
+    d.body.style.overflow = '';
   }
-  d.querySelectorAll('.svc').forEach(function (b) {
-    b.addEventListener('click', function () { modalOpen(parseInt(b.getAttribute('data-svc'), 10)); });
-    b.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); modalOpen(parseInt(b.getAttribute('data-svc'), 10)); } });
+  d.querySelectorAll('.svc').forEach(function (btn) {
+    btn.addEventListener('click', function () { modalOpen(parseInt(btn.getAttribute('data-svc'), 10)); });
+    btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); modalOpen(parseInt(btn.getAttribute('data-svc'), 10)); } });
   });
   if (modal) modal.querySelectorAll('[data-close]').forEach(function (x) { x.addEventListener('click', modalClose); });
   d.addEventListener('keydown', function (e) {
@@ -182,26 +224,15 @@
     }
   });
 
-  /* дождь из лепестков/искр на canvas (китайский стиль) */
+  /* ---------- лепестки/искры на canvas ---------- */
   var cv = d.getElementById('fx');
   if (cv && !reduce) {
     var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [];
     var COLORS = ['#E3B04B', '#C0392B', '#F2D7A0', '#E77A5C'];
-    function size() {
-      W = cv.width = Math.floor(w.innerWidth);
-      H = cv.height = Math.floor(w.innerHeight);
-    }
-    size();
-    w.addEventListener('resize', size);
-    var N = w.innerWidth < 700 ? 14 : 26;
-    for (var i = 0; i < N; i++) {
-      parts.push({
-        x: Math.random() * W, y: Math.random() * H, r: 3 + Math.random() * 6,
-        vy: 0.4 + Math.random() * 0.9, vx: -0.4 + Math.random() * 0.8,
-        a: Math.random() * Math.PI * 2, va: (Math.random() - 0.5) * 0.05,
-        c: COLORS[(Math.random() * COLORS.length) | 0]
-      });
-    }
+    function size() { W = cv.width = Math.floor(w.innerWidth); H = cv.height = Math.floor(w.innerHeight); }
+    size(); w.addEventListener('resize', size);
+    var N = w.innerWidth < 700 ? 12 : 24;
+    for (var i = 0; i < N; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, r: 2.5 + Math.random() * 6, vy: 0.35 + Math.random() * 0.85, vx: -0.35 + Math.random() * 0.7, a: Math.random() * Math.PI * 2, va: (Math.random() - 0.5) * 0.05, c: COLORS[(Math.random() * COLORS.length) | 0] });
     var raf;
     function tick() {
       ctx.clearRect(0, 0, W, H);
@@ -210,19 +241,13 @@
         p.x += p.vx + Math.sin(p.a) * 0.8; p.y += p.vy; p.a += p.va;
         if (p.y > H + 20) { p.y = -20; p.x = Math.random() * W; }
         if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
-        ctx.save();
-        ctx.translate(p.x, p.y); ctx.rotate(p.a);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
-        ctx.fillStyle = p.c; ctx.globalAlpha = 0.4;
-        ctx.fill();
-        ctx.restore();
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
+        ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.fillStyle = p.c; ctx.globalAlpha = 0.38; ctx.fill(); ctx.restore();
       }
       raf = requestAnimationFrame(tick);
     }
     raf = requestAnimationFrame(tick);
-    d.addEventListener('visibilitychange', function () {
-      if (d.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(tick);
-    });
+    d.addEventListener('visibilitychange', function () { if (d.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(tick); });
   }
 })();
