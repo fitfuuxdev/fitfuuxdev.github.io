@@ -310,3 +310,131 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 .gcard,.svc,.why__it,.cnt__l,.cnt__2gis{outline:1px solid rgba(var(--acc-rgb),.06);outline-offset:-1px}
 .ft__in{padding:26px 0}
 .faq__it{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 3%,transparent))}
+
+/* ================= v6: максимум эффектов и функционала ================= */
+
+/* --- курсор-спутник --- */
+.cur-dot,.cur-ring{position:fixed;left:0;top:0;z-index:400;pointer-events:none;border-radius:50%;opacity:0;transition:opacity .3s;will-change:transform}
+.cur-dot{width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--acc)}
+.cur-ring{width:34px;height:34px;margin:-17px 0 0 -17px;border:1px solid rgba(var(--acc-rgb),.75);transition:width .25s,height .25s,margin .25s,opacity .3s,background .25s}
+body.has-cursor .cur-dot,body.has-cursor .cur-ring{opacity:1}
+.cur-ring.is-hot{width:54px;height:54px;margin:-27px 0 0 -27px;background:rgba(var(--acc-rgb),.12)}
+@media (hover:none),(max-width:760px){.cur-dot,.cur-ring{display:none}}
+
+/* --- рельс разделов --- */
+.rail{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:14px}
+.rail a{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--mut);font:700 10px/1 var(--body);letter-spacing:.14em;text-transform:uppercase}
+.rail a i{display:block;width:18px;height:2px;background:rgba(var(--acc-rgb),.35);transition:width .3s,background .3s}
+.rail a span{opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .25s}
+.rail a:hover span,.rail a.is-on span{opacity:1;transform:none}
+.rail a.is-on i{width:34px;background:var(--acc)}
+.rail a.is-on{color:var(--ink)}
+@media (max-width:1240px){.rail{display:none}}
+
+/* --- шапка: подборка --- */
+.wishbtn{display:inline-flex;align-items:center;gap:6px;padding:11px 14px;border:1px solid rgba(var(--acc-rgb),.5);border-radius:var(--rad,2px);font:700 11px/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);transition:background .25s,border-color .25s}
+.wishbtn:hover{background:rgba(var(--acc-rgb),.14)}
+.wishbtn b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:10px;padding:0 4px}
+.wishbtn.is-bump b{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.45)}}
+@media (max-width:1080px){.wishbtn{display:none}}
+
+/* --- шапка: скрытие при скролле вниз --- */
+.hd{transition:transform .45s cubic-bezier(.2,.7,.2,1),background .3s,box-shadow .3s}
+.hd.is-hide{transform:translateY(-110%)}
+
+/* --- магнитные кнопки + ripple --- */
+.btn,.gbtn{position:relative;will-change:transform}
+.btn.is-magnet{transition:transform .15s ease-out,box-shadow .3s}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);opacity:.7;pointer-events:none;animation:rip .65s ease-out forwards}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+
+/* --- глянец на карточках --- */
+.svc{position:relative}
+.svc::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(260px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.16),transparent 68%)}
+.svc:hover::after{opacity:1}
+
+/* --- галерея: точки-индикаторы --- */
+.galdots{display:flex;gap:8px;justify-content:center;padding:14px 0 0}
+.galdots i{width:8px;height:8px;border-radius:50%;background:rgba(var(--acc-rgb),.3);transition:background .3s,transform .3s;cursor:pointer}
+.galdots i.is-on{background:var(--acc);transform:scale(1.35)}
+
+/* --- квиз --- */
+.sec--quiz{background:color-mix(in srgb,var(--acc) 4%,var(--bg))}
+.quiz{position:relative;border:1px solid rgba(var(--acc-rgb),.35);border-radius:var(--rad,0);padding:clamp(20px,3vw,38px);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card) 55%);box-shadow:0 18px 40px rgba(0,0,0,.22);max-width:900px}
+.quiz__dots{display:flex;gap:8px;margin-bottom:20px}
+.quiz__dots i{width:26px;height:3px;background:rgba(var(--acc-rgb),.3);transition:background .3s;display:block}
+.quiz__dots i.is-on{background:var(--acc)}
+.quiz__step{display:none}
+.quiz__step.is-on{display:block;animation:qin .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes qin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.quiz__q{font:700 clamp(19px,2vw,26px)/1.25 var(--disp);margin-bottom:16px}
+.quiz__opts{display:flex;flex-wrap:wrap;gap:10px}
+.quiz__opt{padding:13px 18px;border:1px solid rgba(var(--acc-rgb),.5);border-radius:var(--rad,2px);color:var(--ink);font:700 13px/1.2 var(--body);background:rgba(var(--acc-rgb),.06);transition:background .25s,transform .25s,border-color .25s}
+.quiz__opt:hover{background:rgba(var(--acc-rgb),.18);transform:translateY(-2px)}
+.quiz__res h3{font:700 clamp(20px,2.2vw,28px)/1.2 var(--disp);margin:10px 0 8px}
+.quiz__res p{color:var(--mut);margin-bottom:14px;max-width:60ch}
+.quiz textarea{width:100%;box-sizing:border-box;border:1px solid rgba(var(--acc-rgb),.4);background:rgba(var(--bg-rgb),.6);color:var(--ink);border-radius:var(--rad,2px);padding:12px 14px;font:14px/1.5 var(--body);resize:vertical;margin-bottom:12px}
+.quiz__rb,.quiz__nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.quiz__nav{margin-top:16px}
+
+/* --- форма заявки --- */
+.req{margin-top:22px;border:1px solid rgba(var(--acc-rgb),.35);border-radius:var(--rad,0);padding:clamp(20px,3vw,36px);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 9%,var(--card)),var(--card) 55%);box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.req__h{font:700 clamp(20px,2.2vw,30px)/1.2 var(--disp);margin:10px 0 6px}
+.req__h em{font-style:normal;color:var(--acc)}
+.req__p{color:var(--mut);margin-bottom:18px;max-width:64ch}
+.req__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld span{font:700 10.5px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.fld input,.fld select{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(var(--acc-rgb),.4);border-radius:var(--rad,2px);background:rgba(var(--bg-rgb),.55);color:var(--ink);font:14px/1.3 var(--body);outline:none;transition:border-color .25s,box-shadow .25s}
+.fld input:focus,.fld select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.fld input::placeholder{color:var(--mut);opacity:.8}
+.req__out{margin-top:16px}
+.req__out textarea{width:100%;box-sizing:border-box;border:1px solid rgba(var(--acc-rgb),.4);background:rgba(var(--bg-rgb),.6);color:var(--ink);border-radius:var(--rad,2px);padding:12px 14px;font:14px/1.5 var(--body);resize:vertical;margin-bottom:12px}
+.req__btns{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:1000px){.req__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.req__grid{grid-template-columns:1fr}}
+
+/* --- подборка (панель) --- */
+.wish{position:fixed;inset:0;z-index:300;display:none}
+.wish.is-open{display:block}
+.wish__bg{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(4px)}
+.wish__box{position:absolute;right:0;top:0;bottom:0;width:min(460px,94vw);background:var(--bg2,var(--bg));border-left:1px solid rgba(var(--acc-rgb),.45);padding:26px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:wishIn .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes wishIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.wish__x{position:absolute;right:14px;top:12px;width:38px;height:38px;font-size:22px;color:var(--acc);border:1px solid rgba(var(--acc-rgb),.4);border-radius:2px}
+.wish__h{font:700 24px/1.2 var(--disp)}
+.wish__h em{font-style:normal;color:var(--acc)}
+.wish__list{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.wish__empty{color:var(--mut);font-size:14px;border:1px dashed rgba(var(--acc-rgb),.4);padding:18px;border-radius:var(--rad,2px);text-align:center}
+.wish__it{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(var(--acc-rgb),.35);background:var(--card);border-radius:var(--rad,2px)}
+.wish__it b{font:700 14px/1.3 var(--body)}
+.wish__it button{color:var(--acc);font-size:20px;line-height:1;padding:4px 6px}
+.wish textarea{width:100%;box-sizing:border-box;border:1px solid rgba(var(--acc-rgb),.4);background:rgba(var(--bg-rgb),.6);color:var(--ink);border-radius:var(--rad,2px);padding:12px 14px;font:14px/1.5 var(--body);resize:vertical}
+.wish__b{display:flex;flex-wrap:wrap;gap:10px}
+.wish__hint{color:var(--mut);font-size:12.5px;line-height:1.5}
+
+/* --- тост --- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:420;padding:12px 20px;border-radius:var(--rad,2px);background:var(--card);border:1px solid rgba(var(--acc-rgb),.6);color:var(--ink);font:700 12.5px/1.2 var(--body);box-shadow:0 16px 40px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;max-width:90vw;text-align:center}
+.toast.is-on{opacity:1;transform:translate(-50%,0)}
+
+/* --- конфетти при добавлении в подборку --- */
+.confetti{position:fixed;inset:0;z-index:410;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;width:8px;height:12px;border-radius:2px;opacity:1;animation:conf .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes conf{to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+
+/* --- кнопка «наверх» с прогресс-кольцом --- */
+.top a{position:relative;display:grid;place-items:center}
+.top__ring{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);transform:rotate(-90deg);pointer-events:none}
+.top__ring circle{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:125.6;stroke-dashoffset:125.6;transition:stroke-dashoffset .15s linear}
+.top a span{position:relative;z-index:2}
+
+/* --- модалка: доп. кнопки --- */
+.modal__wish{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+/* --- уважение к reduced motion --- */
+@media (prefers-reduced-motion:reduce){.cur-dot,.cur-ring{display:none}.quiz__step.is-on{animation:none}.wish__box{animation:none}}
+/* выбранный вариант в квизе */
+.quiz__opt.is-picked{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+/* стрелка «наверх» не должна вылезать */
+.top a{overflow:hidden}
+.top a span{font-size:15px;line-height:1;display:block}
