@@ -1,7 +1,7 @@
 /* Часть 28 · v4: индивидуальные палитры, орнаменты, загрузчик и анимации появления */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased;position:relative}
+body{margin:0;background:var(--bg);background-image:linear-gradient(180deg,color-mix(in srgb,var(--acc) 6%,var(--bg)) 0%,var(--bg) 42%,color-mix(in srgb,var(--acc2) 5%,var(--bg)) 100%);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased;position:relative}
 img{max-width:100%;display:block}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -13,8 +13,8 @@ p{margin:0}
 
 /* ---------- фоновый орнамент (у каждого сайта свой) ---------- */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9;background-repeat:repeat}
-body[data-pat="seigaiha"]::before{background-image:radial-gradient(circle at 50% 100%,transparent 18px,color-mix(in srgb,var(--acc) 22%,transparent) 19px,transparent 21px),radial-gradient(circle at 0 100%,transparent 18px,color-mix(in srgb,var(--acc) 22%,transparent) 19px,transparent 21px);background-size:40px 20px;opacity:.5}
-body[data-pat="rays"]::before{background-image:repeating-linear-gradient(115deg,transparent 0 26px,color-mix(in srgb,var(--acc) 9%,transparent) 26px 27px);opacity:.8}
+body[data-pat="seigaiha"]::before{background-image:radial-gradient(circle at 50% 100%,transparent 18px,color-mix(in srgb,var(--acc) 22%,transparent) 19px,transparent 21px),radial-gradient(circle at 0 100%,transparent 18px,color-mix(in srgb,var(--acc) 22%,transparent) 19px,transparent 21px);background-size:40px 20px;opacity:.62}
+body[data-pat="rays"]::before{background-image:repeating-linear-gradient(115deg,transparent 0 26px,color-mix(in srgb,var(--acc) 9%,transparent) 26px 27px);opacity:.85}
 body[data-pat="wave"]::before{background-image:repeating-linear-gradient(45deg,color-mix(in srgb,var(--acc) 6%,transparent) 0 2px,transparent 2px 26px),repeating-linear-gradient(-45deg,color-mix(in srgb,var(--acc) 5%,transparent) 0 2px,transparent 2px 26px);opacity:.9}
 body[data-pat="dots"]::before{background-image:radial-gradient(color-mix(in srgb,var(--acc) 26%,transparent) 1.4px,transparent 1.8px);background-size:26px 26px;opacity:.6}
 body[data-pat="stars"]::before{background-image:radial-gradient(color-mix(in srgb,var(--acc) 55%,transparent) 1.2px,transparent 1.6px),radial-gradient(color-mix(in srgb,var(--acc2) 40%,transparent) 1px,transparent 1.4px);background-size:58px 58px,90px 90px;background-position:0 0,22px 30px;opacity:.65}
@@ -22,7 +22,7 @@ body[data-pat="petal"]::before{background-image:radial-gradient(ellipse 3px 6px 
 
 /* ---------- фоновое свечение ---------- */
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none}
-body[data-bgfx="glow"]::after{background:radial-gradient(60% 50% at 86% 6%,color-mix(in srgb,var(--acc2) 20%,transparent),transparent 70%),radial-gradient(50% 42% at 6% 94%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%)}
+body[data-bgfx="glow"]::after{background:radial-gradient(58% 46% at 86% 4%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%),radial-gradient(52% 44% at 6% 96%,color-mix(in srgb,var(--acc2) 22%,transparent),transparent 70%)}
 body[data-bgfx="mesh"]::after{background:radial-gradient(45% 38% at 12% 8%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 70%),radial-gradient(48% 42% at 92% 22%,color-mix(in srgb,var(--acc2) 18%,transparent),transparent 70%),radial-gradient(46% 40% at 50% 104%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 70%)}
 body[data-bgfx="sun"]::after{background:radial-gradient(circle at 80% 16%,color-mix(in srgb,var(--acc) 24%,transparent) 0 10vmax,transparent 11vmax),radial-gradient(circle at 82% 18%,color-mix(in srgb,var(--acc2) 12%,transparent) 0 16vmax,transparent 17vmax)}
 
@@ -75,7 +75,7 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 .btn{position:relative;display:inline-flex;align-items:center;gap:11px;padding:15px 24px;background:var(--acc);color:var(--onacc);font:800 12px/1 var(--body);letter-spacing:.13em;text-transform:uppercase;border:1px solid var(--acc);border-radius:var(--rad,2px);transition:transform .25s,background .25s,box-shadow .25s;white-space:nowrap;overflow:hidden}
 .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .6s ease}
 .btn:hover::after{transform:translateX(120%)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(var(--acc-rgb),.28)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(var(--acc-rgb),.34)}
 .btn i{font-style:normal;font-size:15px;line-height:1}
 .btn--s{padding:11px 16px;font-size:11px}
 .btn--lg{padding:19px 30px;font-size:13px}
@@ -97,7 +97,7 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 /* ---------- первый экран (без фото) ---------- */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:124px 0 96px;overflow:hidden;isolation:isolate}
 .hero__orbs{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.hero__orbs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;display:block}
+.hero__orbs i{position:absolute;border-radius:50%;filter:blur(84px);opacity:.42;display:block}
 .hero__orbs i:nth-child(1){width:46vw;height:46vw;left:-10vw;top:-12vw;background:color-mix(in srgb,var(--acc) 42%,transparent);animation:orb 12s ease-in-out infinite alternate}
 .hero__orbs i:nth-child(2){width:38vw;height:38vw;right:-8vw;bottom:-14vw;background:color-mix(in srgb,var(--acc2) 45%,transparent);animation:orb 15s ease-in-out -4s infinite alternate-reverse}
 .hero__orbs i:nth-child(3){width:22vw;height:22vw;left:52%;top:18%;background:color-mix(in srgb,var(--acc) 30%,transparent);animation:orb 10s ease-in-out -2s infinite alternate}
@@ -142,9 +142,9 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 /* ---------- секции ---------- */
 .sec{position:relative;padding:clamp(62px,8vw,118px) 0;z-index:2}
 .sec--why{background:transparent}
-.sec--svc{background:rgba(var(--bg-rgb),.55);border-top:1px solid rgba(var(--acc-rgb),.16);border-bottom:1px solid rgba(var(--acc-rgb),.16)}
+.sec--svc{background:color-mix(in srgb,var(--acc) 5%,var(--bg));border-top:1px solid rgba(var(--acc-rgb),.22);border-bottom:1px solid rgba(var(--acc-rgb),.22)}
 .sec--gal{background:transparent}
-.sec--faq{background:rgba(var(--bg-rgb),.5)}
+.sec--faq{background:color-mix(in srgb,var(--acc2) 4%,var(--bg))}
 .sec--cnt{background:transparent}
 .sec__top{margin-bottom:38px}
 .sec__top .kicker{margin-bottom:16px}
@@ -154,7 +154,7 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- why ---------- */
 .why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.why__it{position:relative;border:1px solid rgba(var(--acc-rgb),.34);background:var(--card);padding:26px 24px 24px;border-radius:var(--rad,0);transform-style:preserve-3d;transition:border-color .25s,box-shadow .3s}
+.why__it{position:relative;border:1px solid rgba(var(--acc-rgb),.38);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 9%,var(--card)),var(--card) 55%);box-shadow:0 14px 34px rgba(0,0,0,.22);padding:26px 24px 24px;border-radius:var(--rad,0);transform-style:preserve-3d;transition:border-color .25s,box-shadow .3s}
 .why__it::before{content:"";position:absolute;left:0;top:0;width:18px;height:18px;border-left:2px solid var(--acc2);border-top:2px solid var(--acc2);border-radius:var(--rad,0) 0 0 0}
 .why__it::after{content:"";position:absolute;right:0;bottom:0;width:18px;height:18px;border-right:2px solid var(--acc2);border-bottom:2px solid var(--acc2);border-radius:0 0 var(--rad,0) 0}
 .why__it:hover{border-color:rgba(var(--acc-rgb),.75);box-shadow:0 18px 40px rgba(0,0,0,.28)}
@@ -164,7 +164,7 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- услуги ---------- */
 .svcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.svc{display:flex;flex-direction:column;text-align:left;border:1px solid rgba(var(--acc-rgb),.3);border-radius:var(--rad,0);background:var(--card);overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s;transform-style:preserve-3d}
+.svc{display:flex;flex-direction:column;text-align:left;border:1px solid rgba(var(--acc-rgb),.36);border-radius:var(--rad,0);background:linear-gradient(170deg,color-mix(in srgb,var(--acc) 8%,var(--card)),var(--card) 60%);box-shadow:0 16px 36px rgba(0,0,0,.24);overflow:hidden;transition:transform .3s,box-shadow .3s,border-color .3s;transform-style:preserve-3d}
 .svc:hover{border-color:rgba(var(--acc-rgb),.7);box-shadow:0 22px 44px rgba(0,0,0,.3)}
 .svc__ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:var(--bg)}
 .svc__ph img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
@@ -172,7 +172,7 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 .svc__b{display:flex;flex-direction:column;gap:6px;padding:18px 18px 20px}
 .svc__n{font:700 11px/1 var(--disp);letter-spacing:.12em;color:var(--acc2)}
 .svc__b b{font:700 17px/1.25 var(--disp)}
-.svc__b i{font-style:normal;font-size:12.5px;line-height:1.5;color:var(--mut)}
+.svc__b i{font-style:normal;font-size:13px;line-height:1.55;color:var(--mut)}
 .svc__more{margin-top:8px;font:700 11px/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--acc2)}
 
 /* ---------- галерея ---------- */
@@ -203,12 +203,12 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
 
 /* ---------- контакты ---------- */
 .cnt{display:grid;grid-template-columns:1.1fr .9fr;gap:22px}
-.cnt__l{position:relative;border:1px solid rgba(var(--acc-rgb),.3);padding:30px;background:var(--card);border-radius:var(--rad,0)}
+.cnt__l{position:relative;border:1px solid rgba(var(--acc-rgb),.38);padding:30px;background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card) 60%);box-shadow:0 18px 40px rgba(0,0,0,.22);border-radius:var(--rad,0)}
 .cnt__l::before{content:"囍";position:absolute;right:14px;top:8px;font:700 40px/1 var(--disp);color:color-mix(in srgb,var(--acc2) 22%,transparent);pointer-events:none}
 .cnt__tel{display:block;font:700 clamp(24px,2.8vw,40px)/1.1 var(--disp);margin-bottom:8px}
 .cnt__ad{color:var(--mut);font-size:14px;margin-bottom:24px}
 .cnt__b{display:flex;flex-wrap:wrap;gap:12px}
-.cnt__2gis{display:flex;flex-direction:column;gap:5px;border:1px solid rgba(var(--acc-rgb),.35);padding:30px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 18%,var(--card)),var(--card));height:100%;justify-content:center;border-radius:var(--rad,0)}
+.cnt__2gis{display:flex;flex-direction:column;gap:5px;border:1px solid rgba(var(--acc-rgb),.45);padding:30px;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 24%,var(--card)),color-mix(in srgb,var(--acc2) 6%,var(--card)));height:100%;justify-content:center;border-radius:var(--rad,0)}
 .cnt__2gis span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc2)}
 .cnt__2gis b{font:700 24px/1.15 var(--disp)}
 .cnt__2gis i{font-style:normal;color:var(--mut);font-size:13.5px}
@@ -301,3 +301,12 @@ body:not(.loading) .loader{opacity:0;visibility:hidden;pointer-events:none}
   .hero[data-layout="4"] .hero__copy{text-align:left}
   .hero[data-layout="4"] .hero__cta,.hero[data-layout="4"] .hero__nums{justify-content:flex-start}
 }
+
+
+/* ---------- v5: уютные детали ---------- */
+.sec__h em{position:relative;white-space:nowrap}
+.sec__h em::after{content:"";position:absolute;left:0;right:0;bottom:-.08em;height:.09em;background:linear-gradient(90deg,var(--acc),transparent);opacity:.75;border-radius:2px}
+.hero__seal{box-shadow:0 18px 40px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08) inset}
+.gcard,.svc,.why__it,.cnt__l,.cnt__2gis{outline:1px solid rgba(var(--acc-rgb),.06);outline-offset:-1px}
+.ft__in{padding:26px 0}
+.faq__it{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--acc) 3%,transparent))}

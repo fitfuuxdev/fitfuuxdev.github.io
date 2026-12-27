@@ -228,7 +228,7 @@
   var cv = d.getElementById('fx');
   if (cv && !reduce) {
     var ctx = cv.getContext('2d'), W = 0, H = 0, parts = [];
-    var COLORS = ['#E3B04B', '#C0392B', '#F2D7A0', '#E77A5C'];
+    var COLORS = ['#FF5A3C', '#FFC857', '#E2372A', '#FFB347'];
     function size() { W = cv.width = Math.floor(w.innerWidth); H = cv.height = Math.floor(w.innerHeight); }
     size(); w.addEventListener('resize', size);
     var N = w.innerWidth < 700 ? 12 : 24;
