@@ -104,15 +104,42 @@
     $$('[data-num]').forEach(function (el) { ioN.observe(el); });
   } else $$('[data-num]').forEach(animNum);
 
-  /* ---------- наклон карточек ---------- */
+  /* ---------- наклон карточек + подсветка за курсором ---------- */
   if (!reduce) {
     $$('[data-tilt]').forEach(function (el) {
       el.addEventListener('mousemove', function (ev) {
         var r = el.getBoundingClientRect();
         var nx = (ev.clientX - r.left) / r.width - .5, ny = (ev.clientY - r.top) / r.height - .5;
         el.style.transform = 'perspective(900px) rotateX(' + (-ny * 7).toFixed(2) + 'deg) rotateY(' + (nx * 8).toFixed(2) + 'deg) translateY(-4px)';
+        el.style.setProperty('--mx', ((ev.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', ((ev.clientY - r.top) / r.height * 100).toFixed(1) + '%');
       });
       el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+    });
+
+    /* ---------- курсор-свечение ---------- */
+    var cg = $('#curglow');
+    if (cg) {
+      var gx = window.innerWidth / 2, gy = window.innerHeight / 3, tx = gx, ty = gy, gRaf = false;
+      window.addEventListener('mousemove', function (e) {
+        tx = e.clientX; ty = e.clientY;
+        if (gRaf) return; gRaf = true;
+        requestAnimationFrame(function () {
+          gRaf = false;
+          gx += (tx - gx) * .16; gy += (ty - gy) * .16;
+          cg.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)';
+        });
+      }, { passive: true });
+    }
+
+    /* ---------- магнитные кнопки ---------- */
+    $$('.btn').forEach(function (b) {
+      b.addEventListener('mousemove', function (e) {
+        var r = b.getBoundingClientRect();
+        var dx = (e.clientX - r.left - r.width / 2) * .14, dy = (e.clientY - r.top - r.height / 2) * .24;
+        b.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + (dy - 2).toFixed(1) + 'px)';
+      });
+      b.addEventListener('mouseleave', function () { b.style.transform = ''; });
     });
   }
 
@@ -207,9 +234,8 @@
   });
   var yr = $('#year'); if (yr) yr.textContent = new Date().getFullYear();
 
-  /* ================= 3D-ПРИЗРАК (WebGL) ================= */
-  (function ghost3d() {
-    var cv = $('#ghost');
+  /* ================= 3D-ПРИЗРАК (WebGL) — на всех холстах .ghost3d ================= */
+  function initGhost(cv) {
     if (!cv) return;
     var gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false }) || cv.getContext('experimental-webgl');
     if (!gl) { cv.style.display = 'none'; return; }
@@ -316,5 +342,6 @@
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
-  })();
+  }
+  $$('canvas.ghost3d').forEach(initGhost);
 })();

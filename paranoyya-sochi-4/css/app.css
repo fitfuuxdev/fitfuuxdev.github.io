@@ -263,7 +263,92 @@ html.js [data-rv].in{opacity:1;transform:none;filter:none}
   .drawer a{font-size:26px}
   .lb__nav{width:42px;height:42px}
 }
+.rib:hover .rib__in{animation-play-state:paused}
+
+/* ============ v8.1: призраки по всему сайту, разные фоны секций, доп. эффекты ============ */
+main,.ft{position:relative;z-index:1}
+html,body{background-color:var(--bg)}
+body{background-image:radial-gradient(1200px 700px at 10% 0%,color-mix(in srgb,var(--acc) 10%,transparent),transparent 60%),radial-gradient(1000px 600px at 100% 30%,color-mix(in srgb,var(--acc2) 8%,transparent),transparent 60%)}
+
+/* поле призраков на весь экран (прибито к вьюпорту — видно на всех блоках при скролле) */
+.gfield{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.gfl{position:absolute;display:block;will-change:transform;animation:gflFloat var(--dur,22s) ease-in-out var(--dl,0s) infinite}
+.gfl svg{width:100%;height:100%;display:block;transform-origin:50% 38%;animation:gBlink var(--bd,8s) ease-in-out infinite;filter:drop-shadow(0 0 16px var(--glow))}
+@keyframes gflFloat{0%,100%{transform:translate3d(0,0,0) rotate(-7deg)}25%{transform:translate3d(20px,-28px,0) rotate(6deg)}50%{transform:translate3d(-10px,-44px,0) rotate(-3deg)}75%{transform:translate3d(-24px,-14px,0) rotate(9deg)}}
+@keyframes gBlink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.06)}97%{transform:scaleY(1)}}
+
+/* курсор-свечение */
+.curglow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 32%,transparent) 0,transparent 62%);mix-blend-mode:screen;opacity:.6;will-change:transform}
+@media (hover:none){.curglow{display:none}}
+
+/* фоны секций — у каждой свой цвет, орб, узор и акценты */
+.sec{isolation:isolate}
+.sec > .wrap,.galw{position:relative;z-index:2}
+.sec::before{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.22;pointer-events:none;z-index:0}
+#about{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 9%,transparent) 45%,transparent)}
+#about::before{width:62vw;height:62vw;left:-20vw;top:0;background:radial-gradient(circle,var(--acc),transparent 64%)}
+#about::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(125deg,transparent 0 90px,color-mix(in srgb,var(--acc2) 7%,transparent) 90px 92px);mask-image:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent)}
+#quests{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc2) 10%,transparent) 55%,transparent)}
+#quests::before{width:58vw;height:58vw;right:-18vw;top:4%;background:radial-gradient(circle,var(--acc2),transparent 64%)}
+#quests::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--acc3) 26%,transparent),transparent 46%)}
+#gallery{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc3) 11%,transparent) 50%,transparent)}
+#gallery::before{width:64vw;height:64vw;left:-22vw;top:8%;background:radial-gradient(circle,var(--acc3),transparent 64%)}
+#gallery::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(115deg,transparent 0 64px,color-mix(in srgb,var(--acc2) 9%,transparent) 64px 66px);mask-image:linear-gradient(180deg,#000,transparent 60%);-webkit-mask-image:linear-gradient(180deg,#000,transparent 60%)}
+#reviews{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc) 10%,transparent) 50%,transparent)}
+#reviews::before{width:54vw;height:54vw;right:-14vw;top:6%;background:radial-gradient(circle,var(--acc),transparent 64%)}
+#reviews::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 0% 100%,color-mix(in srgb,var(--acc2) 24%,transparent),transparent 44%)}
+#faq{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc2) 9%,transparent) 50%,transparent)}
+#faq::before{width:52vw;height:52vw;left:-16vw;top:10%;background:radial-gradient(circle,var(--acc2),transparent 64%)}
+#faq::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--acc3) 50%,transparent) 1.2px,transparent 1.6px);background-size:26px 26px;opacity:.55;mask-image:linear-gradient(180deg,transparent,#000 25%,#000 70%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent,#000 25%,#000 70%,transparent)}
+#contacts{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--acc3) 10%,transparent) 55%,transparent)}
+#contacts::before{width:64vw;height:64vw;right:-20vw;bottom:-10%;background:radial-gradient(circle,var(--acc3),transparent 64%)}
+#contacts::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-radial-gradient(circle at 88% 72%,transparent 0 66px,color-mix(in srgb,var(--acc2) 18%,transparent) 66px 68px);mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000);opacity:.7}
+
+/* акценты по секциям — палитра играет всеми тремя цветами */
+#about em,#about .kicker{color:var(--acc)}
+#quests em,#quests .kicker{color:var(--acc2)}
+#gallery em,#gallery .kicker{color:var(--acc3)}
+#reviews em,#reviews .kicker{color:var(--acc2)}
+#faq em,#faq .kicker{color:var(--acc3)}
+#contacts em,#contacts .kicker{color:var(--acc2)}
+#quests .svc__n,#quests .svc__more{color:var(--acc2)}
+#quests .svc:hover{border-color:var(--acc2)}
+#quests .why__n{color:var(--acc2)}
+#reviews .rev__st{color:var(--acc3)}
+#faq .faq__it[open]{border-color:var(--acc3)}
+#faq .faq__it summary::after{color:var(--acc3)}
+#gallery .gbtn:hover{background:var(--acc3);border-color:var(--acc3);color:var(--onacc)}
+#contacts .cnt__2gis span,#contacts .cnt__2gis em{color:var(--acc3)}
+
+/* силуэты призраков внутри секций */
+.secghost{position:absolute;pointer-events:none;z-index:1;will-change:transform;animation:gflFloat var(--dur,26s) ease-in-out var(--dl,0s) infinite}
+.secghost svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 24px var(--glow))}
+
+/* подсветка карточек за курсором */
+.why__it,.rev{overflow:hidden}
+.why__it::before,.rev::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--acc) 28%,transparent),transparent 62%);opacity:0;transition:opacity .4s}
+.why__it:hover::before,.rev:hover::before{opacity:1}
+
+/* второй 3D-призрак в контактах */
+.cnt__r{position:relative}
+.cnt__ghost{position:absolute;right:-26px;bottom:-90px;width:min(44vw,380px);height:min(44vw,380px);opacity:.8;pointer-events:none;z-index:0}
+.cnt__2gis{position:relative;z-index:1;overflow:hidden;background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--acc2) 14%,var(--panel)))}
+
+/* лёгкое покачивание заголовков при наведении */
+.sec__h em{display:inline-block;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sec__h:hover em{transform:rotate(-3deg) scale(1.04)}
+
+@media (max-width:900px){
+  .gfl:nth-child(n+13){display:none}
+}
+@media (max-width:640px){
+  .gfl:nth-child(n+9){display:none}
+  .secghost{opacity:.1}
+  .cnt__ghost{width:220px;height:220px;right:-16px;bottom:-60px;opacity:.55}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
   html{scroll-behavior:auto}
+  .gfl,.secghost{animation:none}
 }
