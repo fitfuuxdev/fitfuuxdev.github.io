@@ -1,6 +1,6 @@
 /* v8 «Паранойя» — тёмный 3D-сайт с призраком, сочные скролл-анимации */
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:var(--bg);color:var(--ink);font:16px/1.62 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 body.is-loading{overflow:hidden}
 img{max-width:100%;display:block}
@@ -245,23 +245,47 @@ html.js [data-rv].in{opacity:1;transform:none;filter:none}
 }
 @media (max-width:900px){
   .nav{display:none}.brg{display:inline-flex}.hd__tel{display:none}
-  .hero{padding:120px 0 70px;min-height:auto}
-  .hero__3d{position:relative;right:auto;top:auto;width:min(86vw,420px);height:min(60vh,420px);margin:0 auto 10px;transform:none;display:block}
-  .hero__in{display:flex;flex-direction:column}
-  .hero__3d{order:-1}
+  .hd__in{gap:12px}
+  .hero{padding:112px 0 64px;min-height:auto;flex-direction:column;align-items:center}
+  .hero__3d{position:relative;left:auto;right:auto;top:auto;width:min(74vw,360px);height:min(46vh,360px);margin:0 auto 6px;transform:none;display:block;order:-1}
+  .hero__in{display:flex;flex-direction:column;order:0}
+  .hero__copy{max-width:100%;margin:0}
+  .hero .cta{gap:10px}
+  .hero .cta .btn{flex:1 1 auto}
   .cnt{grid-template-columns:1fr}
   .svcs{grid-template-columns:1fr}
+  .galbar{flex-wrap:wrap}
 }
 @media (max-width:640px){
   .why{grid-template-columns:1fr}
   .revs{grid-template-columns:1fr}
   .req__grid{grid-template-columns:1fr}
   .brand__t i{display:none}
-  .nums{gap:24px}
+  .brand__t b{font-size:16px;letter-spacing:.08em}
+  .brand__logo{width:38px;height:38px}
+  .brand{gap:8px}
+  .hd__act{gap:8px}
+  .btn--s{padding:10px 14px;font-size:13px}
+  .brg{width:38px;height:38px}
+  .brg span{left:9px;right:9px}
+  .nums{gap:18px;flex-wrap:wrap}
+  .nums li{min-width:92px}
   .btn{padding:14px 20px}
+  .hero .cta{flex-direction:column;align-items:stretch}
+  .hero .cta .btn{width:100%}
+  .sec__top{margin-bottom:26px}
+  .sec__h{font-size:clamp(26px,7.6vw,34px)}
+  .hero h1{font-size:clamp(30px,8.8vw,42px)}
+  .cnt__tel{font-size:clamp(24px,7vw,30px)}
   .gcard{width:80vw}
   .drawer a{font-size:26px}
   .lb__nav{width:42px;height:42px}
+  .req{padding:18px 16px;border-radius:18px}
+  .rev{padding:20px 18px}
+  .why__it{padding:22px 18px}
+  .svc__b{padding:18px 18px 22px}
+  .gbtn{width:42px;height:42px}
+  .top{right:14px;bottom:14px}
 }
 .rib:hover .rib__in{animation-play-state:paused}
 
