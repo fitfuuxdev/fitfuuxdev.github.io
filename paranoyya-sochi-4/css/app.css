@@ -330,6 +330,7 @@ body{background-image:radial-gradient(1200px 700px at 10% 0%,color-mix(in srgb,v
 .why__it:hover::before,.rev:hover::before{opacity:1}
 
 /* второй 3D-призрак в контактах */
+.req{position:relative;z-index:2}
 .cnt__r{position:relative}
 .cnt__ghost{position:absolute;right:-26px;bottom:-90px;width:min(44vw,380px);height:min(44vw,380px);opacity:.8;pointer-events:none;z-index:0}
 .cnt__2gis{position:relative;z-index:1;overflow:hidden;background:linear-gradient(135deg,var(--panel),color-mix(in srgb,var(--acc2) 14%,var(--panel)))}
