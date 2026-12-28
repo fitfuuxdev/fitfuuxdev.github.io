@@ -1,0 +1,121 @@
+/* fx2 — дополнительные анимации и эффекты для сайтов «Паранойи» (v6 и v8).
+   Слой подключается после app.css и не переопределяет базовую вёрстку. */
+
+/* ---------- курсорная подсветка ---------- */
+.fx2-spot{position:fixed;left:0;top:0;width:820px;height:820px;margin:-410px 0 0 -410px;border-radius:50%;
+  pointer-events:none;z-index:24;opacity:0;transition:opacity .8s ease;
+  background:radial-gradient(circle,rgba(255,255,255,.09) 0%,color-mix(in srgb,var(--acc,#ff5a3c) 16%,transparent) 20%,transparent 62%);
+  mix-blend-mode:screen;will-change:transform}
+.fx2-spot.on{opacity:.95}
+@media (hover:none),(pointer:coarse){.fx2-spot{display:none}}
+
+/* ---------- зерно плёнки ---------- */
+.fx2-grain{position:fixed;inset:-28%;pointer-events:none;z-index:9990;opacity:.065;mix-blend-mode:overlay;
+  background-size:170px 170px;background-repeat:repeat;
+  animation:fx2Grain 1.05s steps(5) infinite;will-change:transform}
+@keyframes fx2Grain{
+  0%{transform:translate3d(0,0,0)}
+  20%{transform:translate3d(-4%,3%,0)}
+  40%{transform:translate3d(3%,-2%,0)}
+  60%{transform:translate3d(-2%,-4%,0)}
+  80%{transform:translate3d(4%,2%,0)}
+  100%{transform:translate3d(0,0,0)}
+}
+
+/* ---------- дышащая виньетка ---------- */
+.fx2-vig{position:fixed;inset:0;pointer-events:none;z-index:18;
+  background:radial-gradient(120% 95% at 50% 42%,transparent 52%,rgba(0,0,0,.46) 100%);
+  animation:fx2Vig 12s ease-in-out infinite;will-change:opacity}
+@keyframes fx2Vig{0%,100%{opacity:.55}50%{opacity:.95}}
+
+/* ---------- угли и туман (canvas) ---------- */
+.fx2-amb{position:fixed;inset:0;pointer-events:none;z-index:4}
+
+/* ---------- перелив в акцентных заголовках ---------- */
+.sec__h em,.hero em,.hero__h em{
+  background-image:linear-gradient(100deg,var(--acc,#ff5a3c) 0%,var(--acc2,var(--acc,#ff5a3c)) 24%,rgba(255,255,255,.92) 40%,var(--acc2,var(--acc,#ff5a3c)) 56%,var(--acc,#ff5a3c) 100%);
+  background-size:230% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  animation:fx2Shine 9s linear infinite}
+@keyframes fx2Shine{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* ---------- подчёркивание в навигации ---------- */
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1.5px;background:var(--acc,#ff5a3c);
+  transform:scaleX(0);transform-origin:right center;transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+.nav a:hover::after{transform:scaleX(1);transform-origin:left center}
+
+/* ---------- магнитные кнопки + блик ---------- */
+.fx2-mag{position:relative;overflow:hidden;
+  transition:transform .28s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,filter .3s ease;will-change:transform}
+.fx2-sheen{position:absolute !important;top:-60% !important;left:0 !important;width:45% !important;height:220% !important;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent) !important;
+  transform:rotate(18deg) translateX(-160%);opacity:0;pointer-events:none;z-index:2}
+.fx2-mag:hover .fx2-sheen{opacity:1;animation:fx2Sheen .85s cubic-bezier(.3,.6,.3,1) forwards}
+@keyframes fx2Sheen{0%{transform:rotate(18deg) translateX(-160%)}100%{transform:rotate(18deg) translateX(420%)}}
+
+/* ---------- 3D-наклон карточек квестов + блик за курсором ---------- */
+.fx2-tilt{position:relative;will-change:transform;
+  transform:perspective(950px) rotateX(var(--fx2-rx,0deg)) rotateY(var(--fx2-ry,0deg)) translateY(var(--fx2-ty,0px));
+  transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.fx2-tilt.is-t{transition:transform .09s linear}
+.fx2-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .35s ease;
+  mix-blend-mode:screen;
+  background:radial-gradient(260px circle at var(--fx2-gx,50%) var(--fx2-gy,50%),rgba(255,255,255,.2),transparent 62%)}
+.fx2-tilt:hover .fx2-glare{opacity:1}
+
+/* ---------- клик-волна и искры за курсором ---------- */
+.fx2-rip{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;
+  border:2px solid var(--acc,#ff5a3c);box-shadow:0 0 14px -2px var(--acc,#ff5a3c);
+  pointer-events:none;z-index:9995;animation:fx2Rip .7s cubic-bezier(.15,.7,.2,1) forwards}
+@keyframes fx2Rip{0%{transform:scale(.35);opacity:.95}100%{transform:scale(7);opacity:0}}
+.fx2-spk{position:fixed;margin:-3px 0 0 -3px;border-radius:50%;background:var(--acc,#ff5a3c);
+  box-shadow:0 0 10px 2px color-mix(in srgb,var(--acc,#ff5a3c) 55%,transparent);
+  pointer-events:none;z-index:9994;animation:fx2Spk .85s ease-out forwards}
+@keyframes fx2Spk{0%{transform:translate(0,0) scale(1);opacity:.85}100%{transform:translate(var(--dx,0px),var(--dy,-24px)) scale(.15);opacity:0}}
+
+/* ---------- галерея: зум кадра, свечение рамки, бейдж ---------- */
+.gcard{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .45s ease}
+.gcard:hover{box-shadow:0 26px 60px -28px color-mix(in srgb,var(--acc,#ff5a3c) 60%,transparent),0 0 0 1px color-mix(in srgb,var(--acc,#ff5a3c) 55%,transparent)}
+.gcard img{transition:transform .85s cubic-bezier(.2,.7,.2,1)}
+.gcard:hover img{transform:scale(1.075)}
+.gcard__n{transition:transform .4s cubic-bezier(.2,.7,.2,1),color .3s ease}
+.gcard:hover .gcard__n{transform:translateY(-3px) rotate(-8deg);color:var(--acc,#ff5a3c)}
+
+/* ---------- карточки отзывов, вопросов, вариантов ответа ---------- */
+.rev{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s ease,border-color .35s ease}
+.rev:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--acc,#ff5a3c) 55%,var(--line,#26262e));
+  box-shadow:0 20px 44px -24px color-mix(in srgb,var(--acc,#ff5a3c) 45%,transparent)}
+.faq__it{transition:box-shadow .3s ease,border-color .3s ease}
+.faq__it:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--acc,#ff5a3c) 45%,transparent)}
+.quiz__opt{transition:transform .2s ease,box-shadow .25s ease}
+.quiz__opt:hover{transform:translateY(-2px)}
+
+/* ---------- бегущая строка: края-затухание, пауза, вращение звёзд, луч ---------- */
+.rib{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.rib__in{animation-duration:30s !important}
+.rib:hover .rib__in{animation-play-state:paused}
+.rib i{display:inline-block;font-style:normal;color:var(--acc,#ff5a3c);animation:fx2Spin 6.5s linear infinite}
+.rib i:nth-child(2n){animation-duration:9s;animation-direction:reverse}
+@keyframes fx2Spin{to{transform:rotate(360deg)}}
+.rib::after{content:"";position:absolute;top:0;bottom:0;left:0;width:18%;min-width:120px;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.14),transparent);
+  transform:translateX(-140%);animation:fx2Rib 6.5s ease-in-out infinite;pointer-events:none}
+@keyframes fx2Rib{0%,52%{transform:translateX(-140%)}100%{transform:translateX(620%)}}
+
+/* ---------- дрейф световых орбов на первом экране ---------- */
+.hero .orb{animation:fx2Orb 15s ease-in-out infinite alternate;will-change:transform}
+.hero .orb.o2{animation-duration:19s;animation-delay:-5s}
+.hero .orb.o3{animation-duration:17s;animation-delay:-9s}
+@keyframes fx2Orb{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(4vw,-3vh,0) scale(1.1)}}
+
+/* ---------- уважение к reduce-motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .fx2-grain,.fx2-vig,.fx2-spot{display:none !important}
+  .hero .orb{animation:none !important}
+  .sec__h em,.hero em,.hero__h em{animation:none !important;background:none !important;-webkit-text-fill-color:currentColor !important;color:inherit !important}
+  .rib i,.rib::after{animation:none !important}
+  .fx2-tilt{transform:none !important}
+}
